@@ -503,7 +503,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.27';
+const APP_VERSION = 'v1.28';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
 // ---------- languages ----------
 // All words shown to people live in I18N (one block per language). t('key') picks the current language.
@@ -677,6 +677,8 @@ const I18N = {
     "statusFailedOne": "1 picture couldn’t be made. Click “Make a new one” to try again.",
     "statusFailedMany": "{n} pictures couldn’t be made. Click “Make a new one” to try again.",
     "statusReady": "Your collage is ready.",
+    "statusDrawnOne": "The picture services were busy, so the app drew 1 picture itself. Click “Make a new one” to try again.",
+    "statusDrawnMany": "The picture services were busy, so the app drew {n} pictures itself. Click “Make a new one” to try again.",
     "statusAdjust": "Adjust the settings below, then click “Make collage with these settings”.",
     "toastPromptReset": "Prompt reset",
     "toastCollageBlocked": "Your browser blocked saving this collage. Right-click it and choose “Save image as”.",
@@ -861,6 +863,8 @@ const I18N = {
     "statusFailedOne": "No se ha podido crear 1 imagen. Haz clic en «Crear otro» para intentarlo de nuevo.",
     "statusFailedMany": "No se han podido crear {n} imágenes. Haz clic en «Crear otro» para intentarlo de nuevo.",
     "statusReady": "Tu collage está listo.",
+    "statusDrawnOne": "Los servicios de imágenes estaban ocupados, así que la app ha dibujado 1 imagen por su cuenta. Haz clic en «Crear otro» para intentarlo de nuevo.",
+    "statusDrawnMany": "Los servicios de imágenes estaban ocupados, así que la app ha dibujado {n} imágenes por su cuenta. Haz clic en «Crear otro» para intentarlo de nuevo.",
     "statusAdjust": "Cambia los ajustes de abajo y luego haz clic en «Crear collage con estos ajustes».",
     "toastPromptReset": "Instrucción restablecida",
     "toastCollageBlocked": "Tu navegador no ha dejado guardar este collage. Haz clic derecho sobre él y elige «Guardar imagen como».",
@@ -1045,6 +1049,8 @@ const I18N = {
     "statusFailedOne": "1 image n’a pas pu être créée. Clique sur « En faire un nouveau » pour réessayer.",
     "statusFailedMany": "{n} images n’ont pas pu être créées. Clique sur « En faire un nouveau » pour réessayer.",
     "statusReady": "Ton collage est prêt.",
+    "statusDrawnOne": "Les services d’images étaient occupés, alors l’appli a dessiné 1 image elle-même. Clique sur « En faire un nouveau » pour réessayer.",
+    "statusDrawnMany": "Les services d’images étaient occupés, alors l’appli a dessiné {n} images elle-même. Clique sur « En faire un nouveau » pour réessayer.",
     "statusAdjust": "Modifie les réglages ci-dessous, puis clique sur « Créer le collage avec ces réglages ».",
     "toastPromptReset": "Consigne réinitialisée",
     "toastCollageBlocked": "Ton navigateur a bloqué l’enregistrement de ce collage. Fais un clic droit dessus et choisis « Enregistrer l’image sous ».",
@@ -1229,6 +1235,8 @@ const I18N = {
     "statusFailedOne": "Não foi possível criar 1 imagem. Clica em “Criar uma nova” para tentares outra vez.",
     "statusFailedMany": "Não foi possível criar {n} imagens. Clica em “Criar uma nova” para tentares outra vez.",
     "statusReady": "A tua colagem está pronta.",
+    "statusDrawnOne": "Os serviços de imagens estavam ocupados, por isso a aplicação desenhou 1 imagem sozinha. Clica em “Criar uma nova” para tentares outra vez.",
+    "statusDrawnMany": "Os serviços de imagens estavam ocupados, por isso a aplicação desenhou {n} imagens sozinha. Clica em “Criar uma nova” para tentares outra vez.",
     "statusAdjust": "Ajusta as definições abaixo e depois clica em “Criar colagem com estas definições”.",
     "toastPromptReset": "Instrução reposta",
     "toastCollageBlocked": "O teu navegador bloqueou a gravação desta colagem. Clica nela com o botão direito e escolhe “Guardar imagem como”.",
@@ -1413,6 +1421,8 @@ const I18N = {
     "statusFailedOne": "1 εικόνα δεν μπόρεσε να φτιαχτεί. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
     "statusFailedMany": "{n} εικόνες δεν μπόρεσαν να φτιαχτούν. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
     "statusReady": "Το κολάζ σου είναι έτοιμο.",
+    "statusDrawnOne": "Οι υπηρεσίες εικόνων ήταν απασχολημένες, οπότε η εφαρμογή ζωγράφισε μόνη της 1 εικόνα. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
+    "statusDrawnMany": "Οι υπηρεσίες εικόνων ήταν απασχολημένες, οπότε η εφαρμογή ζωγράφισε μόνη της {n} εικόνες. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
     "statusAdjust": "Άλλαξε τις ρυθμίσεις παρακάτω και μετά πάτα «Φτιάξε κολάζ με αυτές τις ρυθμίσεις».",
     "toastPromptReset": "Η οδηγία επανήλθε",
     "toastCollageBlocked": "Ο φυλλομετρητής σου εμπόδισε την αποθήκευση αυτού του κολάζ. Κάνε δεξί κλικ πάνω του και διάλεξε «Αποθήκευση εικόνας ως».",
@@ -2482,11 +2492,14 @@ let toastT=0;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
 
 // ---------- AI collage: one picture per goal, arranged as a vision board ----------
-// Free picture service: a Cloudflare Worker running Workers AI (see cloudflare-worker.js in the repo).
-// Paste its address here. Without it, the slow anonymous Pollinations service is used.
+// Free picture engines, all without keys, tried in this order for every picture:
+//  1. our Cloudflare Worker (Workers AI, see cloudflare-worker.js): best pictures, about 95 a day
+//  2. the public FLUX.1 [schnell] demo on Hugging Face: good pictures, a small free allowance per visitor
+//  3. Pollinations (anonymous): simpler pictures, often busy, so one at a time with retries
+//  4. drawn by the app itself: always works, so a collage can always be finished
 const IMAGE_WORKER = 'https://goal-wheel-images.money-mastery-crew-mcp.workers.dev/';
-const POLLEN_KEY = '';
-const FAST = !!(IMAGE_WORKER || POLLEN_KEY);
+const HF_SPACE = 'https://black-forest-labs-flux-1-schnell.hf.space';
+const POLLINATIONS = 'https://image.pollinations.ai/prompt/';
 const STYLE_WORDS = {
   cartoon: 'A clean, bright cartoon illustration with bold outlines, flat colours and simple shapes',
   storybook: 'A charming children’s storybook illustration with soft gouache textures',
@@ -2503,7 +2516,8 @@ function sceneList(){
   return state.areas.map(a=>{
     const goal=firstLine(a.goals) || firstLine(a.steps);
     if(!goal) return null;
-    return {name:a.name.trim()||'', hue:PALETTE[a.c], goal, steps:a.goals.trim()?firstLine(a.steps):'', feel:firstLine(a.feel)};
+    const show=(a.goals.trim()?a.goals:a.steps).split(/\n+/).map(x=>x.trim()).find(Boolean);   // first goal as written, for pictures the app draws
+    return {name:a.name.trim()||'', c:a.c, hue:PALETTE[a.c], goal, show, steps:a.goals.trim()?firstLine(a.steps):'', feel:firstLine(a.feel)};
   }).filter(Boolean);
 }
 // Goals are written as "Learn to play the guitar": turn them into a scene description without quotes (quotes make the AI print text)
@@ -2536,9 +2550,10 @@ function featherTile(im, cell, ov, hue){
   const ex={l:cell.left?0:ov, r:cell.right?0:ov, t:cell.top?0:ov, b:cell.bottom?0:ov};
   const w=Math.ceil(cell.w+ex.l+ex.r), h=Math.ceil(cell.h+ex.t+ex.b);
   const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
-  if(im && im.naturalWidth){
-    const sc=Math.max(w/im.naturalWidth, h/im.naturalHeight), sw=w/sc, sh=h/sc;
-    x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,w,h);
+  const iw=im && (im.naturalWidth||im.width), ih=im && (im.naturalHeight||im.height);
+  if(iw){
+    const sc=Math.max(w/iw, h/ih), sw=w/sc, sh=h/sc;
+    x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,w,h);
   } else {
     const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,mix(hue,'#FFFFFF',.55)); g.addColorStop(1,mix(hue,'#FFFFFF',.8));
     x.fillStyle=g; x.fillRect(0,0,w,h);
@@ -2583,33 +2598,104 @@ function sceneSize(format,n){
   const scale=1024/Math.max(c.w,c.h), r16=v=>Math.max(256,Math.round(v*scale/16)*16);
   return [r16(c.w), r16(c.h)];
 }
-function loadImage(url, cors){
-  return new Promise((res,rej)=>{
-    const im=new Image(); if(cors) im.crossOrigin='anonymous';
-    const t=setTimeout(()=>{ im.src=''; rej(new Error('timeout')); },150000);
-    im.onload=()=>{ clearTimeout(t); res(im); }; im.onerror=()=>{ clearTimeout(t); rej(new Error('failed')); };
-    im.src=url;
-  });
-}
-function sceneUrl(prompt,w,h,seed){
-  if(IMAGE_WORKER) return `${IMAGE_WORKER}?prompt=${encodeURIComponent(prompt)}&seed=${seed}&w=${w}&h=${h}`;
-  const q=`width=${w}&height=${h}&model=flux&nologo=true&seed=${seed}`;
-  return POLLEN_KEY
-    ? `https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}&key=${encodeURIComponent(POLLEN_KEY)}`
-    : `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${q}`;
-}
 const wait = ms => new Promise(r=>setTimeout(r,ms));
-async function fetchScene(i,w,h,seed,job){
-  const url=sceneUrl(scenePrompt(cScenes[i]),w,h,seed);
-  for(let attempt=0; attempt<2; attempt++){
-    try{ return await loadImage(url,true); }
-    catch(e){
-      if(job!==cJob) return null;
-      try{ const im=await loadImage(url,false); cTainted=true; return im; }   // shows, but can't be saved as one file
-      catch(_){ if(attempt===0) await wait(FAST ? 3000 : 46000); }
-    }
+// fetch with a time limit
+async function fetchT(url, init, ms){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),ms);
+  try{ return await fetch(url,Object.assign({},init,{signal:ac.signal})); } finally{ clearTimeout(tm); }
+}
+function blobToImage(blob){
+  return new Promise((res,rej)=>{ const u=URL.createObjectURL(blob), im=new Image();
+    im.onload=()=>res(im); im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src=u; });
+}
+// Pictures are downloaded as data, so the finished collage can always be saved as one file
+async function fetchImage(url, ms){
+  const r=await fetchT(url,{},ms);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  if(!(r.headers.get('content-type')||'').startsWith('image/')) throw new Error('not a picture');
+  return blobToImage(await r.blob());
+}
+// at most n requests at a time to one engine
+function limiter(n){ let active=0; const q=[];
+  return async fn=>{ while(active>=n) await new Promise(r=>q.push(r)); active++; try{ return await fn(); } finally{ active--; const r=q.shift(); if(r) r(); } }; }
+async function hfImage(prompt,w,h,seed){
+  const api=HF_SPACE+'/gradio_api/call/infer';
+  const r=await fetchT(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[prompt,seed,false,w,h,4]})},20000);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const {event_id}=await r.json();
+  const txt=await (await fetchT(api+'/'+event_id,{},120000)).text();
+  const m=txt.match(/event:\s*complete\s*\ndata:\s*(.+)/);
+  if(!m) throw new Error('no picture (busy or daily limit reached)');
+  const f=JSON.parse(m[1])[0], url=f && (f.url || (f.path && HF_SPACE+'/gradio_api/file='+f.path));
+  if(!url) throw new Error('no picture');
+  return fetchImage(url,30000);
+}
+async function pollImage(prompt,w,h,seed){
+  // a little taller than needed, so the service's small name in the corner can be cut off
+  const ph=Math.round(h*1.08/16)*16, url=`${POLLINATIONS}${encodeURIComponent(prompt.slice(0,900))}?width=${w}&height=${ph}&seed=${seed}&nologo=true`;
+  for(let attempt=0;;attempt++){
+    try{
+      const im=await fetchImage(url,90000), c=document.createElement('canvas');
+      c.width=im.naturalWidth; c.height=Math.round(im.naturalHeight*h/ph);
+      c.getContext('2d').drawImage(im,0,0); return c;
+    }catch(e){ if(attempt>=3 || !/HTTP (429|502|503)/.test(e.message)) throw e; await wait(11000); }   // busy: wait and try again
   }
-  return false;
+}
+const ENGINES=[
+  {id:'cloudflare',  limit:limiter(3), run:(p,w,h,seed)=>fetchImage(`${IMAGE_WORKER}?prompt=${encodeURIComponent(p)}&seed=${seed}&w=${w}&h=${h}`,90000)},
+  {id:'huggingface', limit:limiter(2), run:hfImage},
+  {id:'pollinations',limit:limiter(1), run:pollImage},
+];
+// Last resort, drawn here: soft colours of the life area, a picture symbol for the goal, and the goal in handwriting
+const EMOJI_WORDS=[
+  ['🎸','guitar','guitarra','guitare','κιθάρ'], ['🎹','piano','πιάνο'], ['🎵','music','músic','musique','musica','μουσικ','sing','cant','chant','τραγούδ'],
+  ['🏃','run','correr','courir','corrida','τρέξ','τρεξ','marathon','maratón','μαραθ','10k','10 km'], ['🧘','meditat','medit','διαλογ','yoga','γιόγκα','calm'],
+  ['✈️','travel','trip','viaje','voyage','viagem','ταξίδ','japan','japón','japon','japão','ιαπων'], ['💰','save','saving','money','ahorr','dinero','économ','argent','poupa','dinheiro','αποταμ','χρήμα','λεφτ'],
+  ['💼','business','career','job','negocio','trabajo','entreprise','travail','negócio','trabalho','επιχείρ','δουλει','καριέρ'],
+  ['❤️','love','date','together','partner','amor','pareja','juntos','amour','couple','ensemble','αγάπ','ραντεβού','σχέσ','μαζί'],
+  ['📚','book','read','libro','leer','livre','lire','livro','ler','βιβλ','διάβασ'], ['🎓','learn','study','course','aprend','estudi','apprend','étudi','estud','μάθ','σπουδ'],
+  ['👨‍👩‍👧','family','mum','mom','dad','familia','mamá','papá','famille','maman','papa','família','mãe','pai','οικογέν','μαμά','μπαμπ'], ['🤝','friend','amig','ami','φίλ'],
+  ['😴','sleep','dormir','sommeil','sono','ύπν'], ['🏋️','gym','fit','strong','fuerza','muscu','força','γυμναστ'], ['🥗','eat','food','diet','comer','manger','αλιμεντ','φαγητ','διατροφ'],
+  ['🏡','home','house','casa','maison','σπίτι'], ['🌻','garden','jardín','jardin','jardim','κήπ'], ['🎨','paint','draw','art','pint','dibuj','peind','dessin','desenh','ζωγραφ','τέχν'],
+  ['🏊','swim','nadar','nage','natation','κολυμπ'], ['🚴','bike','cycl','bici','vélo','bicicleta','ποδήλ'], ['🐕','dog','perro','chien','cão','σκύλ'], ['📷','photo','foto','φωτογρ'],
+  ['💃','dance','bail','danse','dança','χορ'], ['✍️','write','escrib','écri','escrev','γράψ','γράφ'], ['🍳','cook','cocin','cuisin','cozinh','μαγειρ'], ['⛰️','mountain','hike','montaña','montagne','montanha','βουν'],
+  ['🏖️','beach','playa','plage','praia','παραλ'], ['🙏','pray','retreat','retiro','retraite','oração','rezar','προσευχ'], ['🚗','car','coche','voiture','carro','αυτοκίν'],
+];
+const AREA_EMOJI=['🧘','💞','💼','👨‍👩‍👧','💪','💰','🎨'];
+function emojiFor(sc){
+  for(const txt of [sc.goal.toLowerCase(), sc.steps.toLowerCase()])   // the goal decides first, then the steps
+    for(const [e,...words] of EMOJI_WORDS) if(words.some(w=>txt.includes(w))) return e;
+  return AREA_EMOJI[sc.c] || '⭐';
+}
+function localImage(sc,w,h){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), m=Math.min(w,h);
+  const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,mix(sc.hue,'#FFFFFF',.5)); g.addColorStop(1,mix(sc.hue,'#FFFFFF',.82));
+  x.fillStyle=g; x.fillRect(0,0,w,h);
+  let r=sc.c*97+13; const rnd=()=>(r=(r*9301+49297)%233280)/233280;   // same sparkles every time for this area
+  for(let k=0;k<16;k++){ x.globalAlpha=.12+rnd()*.22; x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(rnd()*w,rnd()*h,m*(.03+rnd()*.12),0,7); x.fill(); }
+  x.globalAlpha=1;
+  const glow=x.createRadialGradient(w/2,h*.42,0,w/2,h*.42,m*.36); glow.addColorStop(0,'rgba(255,255,255,.85)'); glow.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=glow; x.fillRect(0,0,w,h);
+  x.textAlign='center'; x.textBaseline='middle';
+  x.font=`${m*.27}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; x.fillText(emojiFor(sc),w/2,h*.4);
+  // the goal in handwriting, kept to the middle of the picture (the edges fade into the neighbours)
+  const fs=m*.075, maxW=w*.62; let lines=wrapPlain(F.sign,sc.show||sc.goal,fs,maxW);
+  if(lines.length>3){ lines=lines.slice(0,3); let l=lines[2]; while(l && strW(F.sign,l+'…',fs)>maxW) l=l.slice(0,-1); lines[2]=l.trimEnd()+'…'; }
+  x.font=`${F.sign.w} ${fs}px ${F.sign.fam}`; x.fillStyle=mix(sc.hue,'#1B1630',.6);
+  lines.forEach((l,k)=>x.fillText(l,w/2,h*.63+k*fs*1.12));
+  c.local=true; return c;
+}
+// Try each engine in turn; an engine that fails twice in a row is skipped for the rest of this collage
+async function fetchScene(i,w,h,seed,job,fails){
+  const prompt=scenePrompt(cScenes[i]);
+  for(const e of ENGINES){
+    if(job!==cJob) return null;
+    if((fails[e.id]||0)>=2) continue;
+    try{ const im=await e.limit(()=>e.run(prompt,w,h,seed+i)); fails[e.id]=0; im.engine=e.id; return im; }
+    catch(err){ fails[e.id]=(fails[e.id]||0)+1; console.warn(`Picture ${i+1}: ${e.id} failed (${err.message}), trying the next one`); }
+  }
+  await fontsReady();
+  return localImage(cScenes[i],w,h);
 }
 async function runCollage(){
   const job=++cJob; cBusy=true; cTainted=false;
@@ -2623,23 +2709,20 @@ async function runCollage(){
   const update=()=>{ cBar.style.width=(done/n*100)+'%';
     setStatus(done<n ? t('statusPainting',{i:Math.min(done+1,n), n}) : ''); };
   update();
-  const concurrency = FAST ? 3 : 1; let next=0;
+  const fails={}; let next=0;
   async function worker(){
     while(next<n && job===cJob){
       const i=next++;
-      if(!FAST && i>0) await wait(46000);
-      const im=await fetchScene(i,w,h,seed,job);
+      const im=await fetchScene(i,w,h,seed,job,fails);
       if(job!==cJob) return;
       cImgs[i]=im; done++; redrawCollage(); update();
     }
   }
-  await Promise.all(Array.from({length:concurrency},worker));
+  await Promise.all(Array.from({length:3},worker));
   if(job!==cJob) return;
-  cBusy=false;
-  const failed=cImgs.filter(x=>x===false).length;
-  if(failed===n){ setStatus(t('statusNoService'),true); return; }
-  cDownload.disabled=false;
-  setStatus(failed ? (failed>1 ? t('statusFailedMany',{n:failed}) : t('statusFailedOne')) : t('statusReady'), !!failed);
+  cBusy=false; cDownload.disabled=false;
+  const drawn=cImgs.filter(x=>x && x.local).length;
+  setStatus(drawn ? (drawn>1 ? t('statusDrawnMany',{n:drawn}) : t('statusDrawnOne')) : t('statusReady'));
 }
 function syncCollageUI(){ cStyle.value=state.cStyle; $('#cTpl').value=state.cTpl||DEFAULT_TPL; $('#cLabels').checked=state.cLabels; }
 function showSettings(open){ cSettings.hidden=!open; cSettingsBtn.setAttribute('aria-expanded',String(open)); dlg.classList.toggle('setopen',open); }

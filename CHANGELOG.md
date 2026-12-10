@@ -2,6 +2,17 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.28
+- AI collage can no longer fail with "The picture service didn't respond". Each picture now tries four free engines in turn, with no keys or sign-in:
+  1. The Cloudflare picture service (best pictures)
+  2. The public FLUX.1 [schnell] demo on Hugging Face (good pictures; small free allowance per visitor)
+  3. Pollinations (simpler pictures; one at a time, waits and retries when busy; its name in the corner is cut off)
+  4. Drawn by the app itself: soft colours of the life area, a picture symbol that matches the goal, and the goal in handwriting. This always works, so the collage always finishes
+- An engine that fails twice is skipped for the rest of that collage, so backups kick in quickly
+- If the app had to draw some pictures itself, a short message says so and suggests "Make a new one" later
+- Pictures are downloaded as data, so the finished collage can always be saved as one file
+- cloudflare-worker.js: now tries five Cloudflare models in turn (FLUX.2 klein, FLUX.1 schnell, SDXL Lightning, DreamShaper 8 LCM, SDXL). Paste it into the Cloudflare dashboard to use it
+
 ## v1.27
 - Language flag moved to the top left: first item in the top bar on desktop, and to the left of "Fill in / Whole poster" on phones. Its menu opens from the left
 

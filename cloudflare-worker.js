@@ -1,12 +1,45 @@
 // Goal Wheel picture service: free AI images via Cloudflare Workers AI.
 // Setup: create a Worker, paste this file in, add a Workers AI binding named AI, then deploy.
 // On the free plan, requests simply stop when the daily allowance is used up. Nothing is ever charged.
+// The app has its own backups too (Hugging Face, Pollinations, and pictures it draws itself), so a collage always finishes.
 
 const ALLOWED_ORIGINS = ['https://granterogers.github.io'];
-const MODEL = '@cf/black-forest-labs/flux-2-klein-4b';     // FLUX.2 [klein] 4B: better at following the prompt
-const FALLBACK = '@cf/black-forest-labs/flux-1-schnell';   // used only if the main model fails
+// Tried in order until one works. FLUX.2 [klein] follows the prompt best; the others are backups.
+const MODELS = [
+  { id: '@cf/black-forest-labs/flux-2-klein-4b', kind: 'multipart' },
+  { id: '@cf/black-forest-labs/flux-1-schnell', kind: 'flux1' },
+  { id: '@cf/bytedance/stable-diffusion-xl-lightning', kind: 'sd' },
+  { id: '@cf/lykon/dreamshaper-8-lcm', kind: 'sd', steps: 8 },
+  { id: '@cf/stabilityai/stable-diffusion-xl-base-1.0', kind: 'sd', steps: 20 },
+];
+const NEGATIVE = 'text, letters, words, signs, watermark, logo, blurry, deformed';
 
 const clampSize = v => Math.min(1024, Math.max(256, Math.round((parseInt(v, 10) || 1024) / 16) * 16));
+
+async function runModel(env, m, prompt, width, height, seed) {
+  if (m.kind === 'multipart') {
+    const form = new FormData();
+    form.append('prompt', prompt);
+    form.append('width', String(width));
+    form.append('height', String(height));
+    const packed = new Response(form);   // builds the multipart body and its Content-Type header
+    return env.AI.run(m.id, { multipart: { body: packed.body, contentType: packed.headers.get('content-type') } });
+  }
+  if (m.kind === 'flux1') return env.AI.run(m.id, { prompt, steps: 6, seed });
+  const input = { prompt, negative_prompt: NEGATIVE, width, height, seed };
+  if (m.steps) input.num_steps = m.steps;
+  return env.AI.run(m.id, input);
+}
+
+// Models answer either with base64 text ({image}) or with raw picture bytes
+async function toBytes(out) {
+  if (out && typeof out.image === 'string') return Uint8Array.from(atob(out.image), c => c.charCodeAt(0));
+  if (out instanceof ReadableStream) return new Uint8Array(await new Response(out).arrayBuffer());
+  if (out instanceof ArrayBuffer) return new Uint8Array(out);
+  if (out instanceof Uint8Array) return out;
+  throw new Error('unexpected answer');
+}
+const typeOf = b => b[0] === 0x89 && b[1] === 0x50 ? 'image/png' : b[0] === 0x52 && b[1] === 0x49 ? 'image/webp' : 'image/jpeg';
 
 export default {
   async fetch(request, env) {
@@ -22,30 +55,21 @@ export default {
 
     const url = new URL(request.url);
     const prompt = (url.searchParams.get('prompt') || '').slice(0, 2000);
-    if (!prompt) return new Response('Goal Wheel picture service is running (' + MODEL + ').', { headers: cors });
+    if (!prompt) return new Response('Goal Wheel picture service is running (' + MODELS.map(m => m.id).join(', ') + ').', { headers: cors });
     const width = clampSize(url.searchParams.get('w'));
     const height = clampSize(url.searchParams.get('h'));
     const seed = parseInt(url.searchParams.get('seed') || '', 10) || Math.floor(Math.random() * 1e9);
 
-    let image, used = MODEL;
-    try {
-      const form = new FormData();
-      form.append('prompt', prompt);
-      form.append('width', String(width));
-      form.append('height', String(height));
-      const packed = new Response(form);   // builds the multipart body and its Content-Type header
-      const out = await env.AI.run(MODEL, { multipart: { body: packed.body, contentType: packed.headers.get('content-type') } });
-      image = out.image;
-    } catch (e) {
+    const problems = [];
+    for (const m of MODELS) {
       try {
-        used = FALLBACK;
-        const out = await env.AI.run(FALLBACK, { prompt, steps: 6, seed });
-        image = out.image;
-      } catch (e2) {
-        return new Response('Picture failed: ' + (e2 && e2.message ? e2.message : e2), { status: 502, headers: cors });
+        const bytes = await toBytes(await runModel(env, m, prompt, width, height, seed));
+        if (bytes.length < 1000) throw new Error('empty picture');
+        return new Response(bytes, { headers: { ...cors, 'Content-Type': typeOf(bytes), 'Cache-Control': 'no-store', 'X-Model': m.id } });
+      } catch (e) {
+        problems.push(m.id + ': ' + (e && e.message ? e.message : e));
       }
     }
-    const bytes = Uint8Array.from(atob(image), c => c.charCodeAt(0));
-    return new Response(bytes, { headers: { ...cors, 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Model': used } });
+    return new Response('Picture failed. ' + problems.join(' | '), { status: 502, headers: cors });
   },
 };
