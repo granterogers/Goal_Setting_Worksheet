@@ -2,6 +2,9 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.27
+- Language flag moved to the top left: first item in the top bar on desktop, and to the left of "Fill in / Whole poster" on phones. Its menu opens from the left
+
 ## v1.26
 - Languages: English, Spanish, French, Portuguese and Greek. A small flag button switches language (top-right on desktop; beside "Fill in / Whole poster" on phones). The choice is remembered, and the page also follows the browser's language on a first visit
 - Everything is translated: buttons, menus, editing window, messages, both tours, the poster (title, legend, Signed, Date, ring placeholders, life area names), the example wheel and the collage window. Dates use the local style

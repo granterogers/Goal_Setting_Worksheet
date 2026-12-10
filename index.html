@@ -246,7 +246,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 .langbtn .lcaret{font-size:10px;color:var(--muted)}
 .flag{display:inline-block;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:none;line-height:0}
 .flag svg{width:100%;height:100%;display:block}
-.menu.langmenu{min-width:200px}
+.menu.langmenu{min-width:200px;left:0;right:auto}
 .langmenu .ltitle{font-size:12px;font-weight:700;color:var(--muted);margin:4px 10px 4px}
 .langmenu button{justify-content:flex-start;align-items:center;gap:10px}
 .langmenu button[aria-checked="true"]{font-weight:700}
@@ -259,7 +259,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
   .show-m{display:inline}
   .bar{gap:6px}
   .app{position:relative}
-  .mlang{display:block;position:absolute;right:10px;top:9px;z-index:6}
+  .mlang{display:block;position:absolute;left:10px;top:9px;z-index:6}
   .app.typing .mlang{display:none}
   .langbtn{padding:7px 6px}
   .bar .btn{padding:7px 11px}
@@ -503,7 +503,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.26';
+const APP_VERSION = 'v1.27';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
 // ---------- languages ----------
 // All words shown to people live in I18N (one block per language). t('key') picks the current language.
@@ -2788,9 +2788,9 @@ function buildLangMenu(){
   langMenu.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); closeMenus(); setLang(b.dataset.lang); }));
 }
 wireMenu($('#langBtn'),langMenu);
-// phones: the flag sits beside "Fill in / Whole poster" (the top bar is full); desktop: top bar, far right
+// top left: desktop at the start of the top bar; phones beside "Fill in / Whole poster" (the phone top bar is full)
 const langWrap=$('#langBtn').parentElement;
-function placeLang(){ (mqMobile.matches ? $('#mLangSlot') : $('.bar .actions')).append(langWrap); }
+function placeLang(){ if(mqMobile.matches) $('#mLangSlot').append(langWrap); else $('.bar').prepend(langWrap); }
 placeLang(); mqMobile.addEventListener('change',placeLang);
 function applyStaticText(){
   document.documentElement.lang=lang; document.title=t('appName');
