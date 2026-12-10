@@ -2,6 +2,17 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.26
+- Languages: English, Spanish, French, Portuguese and Greek. A small flag button switches language (top-right on desktop; beside "Fill in / Whole poster" on phones). The choice is remembered, and the page also follows the browser's language on a first visit
+- Everything is translated: buttons, menus, editing window, messages, both tours, the poster (title, legend, Signed, Date, ring placeholders, life area names), the example wheel and the collage window. Dates use the local style
+- Default title and life area names switch language with the page; anything you typed yourself is kept
+- Shareable links open in a set language: add ?lang=es, ?lang=fr, ?lang=pt or ?lang=el to the address
+- Greek uses matching fonts that include Greek letters (Manrope, GFS Didot, Playpen Sans); they only download when needed
+- Exported file names follow the language (Greek names are spelt in Latin letters)
+- Long signed names and dates now shrink to fit their line instead of running over
+- Export menu widens for longer labels on desktop; the ticked size in the size list now lines up properly
+- The AI picture prompt stays in English (the picture maker understands English best); goals can be written in any language
+
 ## v1.25
 - Browser tab icon: a small colour wheel with the pink heart, matching the poster (SVG, plus PNG and Apple home-screen versions)
 

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#8A63D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;500;600;700&family=Marcellus&family=Manrope:wght@400;500;600;700&family=GFS+Didot&family=Playpen+Sans:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
@@ -19,8 +19,8 @@
   --field:#F7F5FB; --rose:#D93D73; --rose-ink:#FFFFFF; --focus:#5E6AD2;
   --good:#3FAE73; --warn:#E69A2E; --bad:#D93D73;
   --shadow:0 2px 6px rgba(42,36,64,.08),0 18px 48px -16px rgba(42,36,64,.35);
-  --sans:"Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --display:"Marcellus", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans:"Figtree", "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display:"Marcellus", "GFS Didot", "Palatino Linotype", Palatino, Georgia, serif;
   box-sizing:border-box;
 }
 @media (prefers-color-scheme: dark){
@@ -80,6 +80,10 @@ button,input,textarea,select{font:inherit;color:inherit}
 .menu button:hover,.menu button:focus-visible{background:var(--field)}
 .menu small{color:var(--muted);font-size:12px}
 .menu{min-width:330px}
+#dlMenu{width:max-content;max-width:min(480px,calc(100vw - 20px))}
+.menu small{white-space:nowrap}
+.resmenu button{justify-content:flex-start}
+.resmenu button small{margin-left:auto}
 .mrow{display:flex;align-items:stretch;gap:2px}
 .mrow>button:first-child{flex:1}
 .menu .caret{flex:none;width:38px;justify-content:center;padding:9px 0;color:var(--muted);font-size:13px}
@@ -236,14 +240,33 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-.mview,.mfill,.mopts{display:none}
+.show-m{display:none}
+.langbtn{border-color:transparent;background:none;padding:6px 7px;display:inline-flex;align-items:center;gap:3px;opacity:.85}
+.langbtn:hover{opacity:1;border-color:var(--line)}
+.langbtn .lcaret{font-size:10px;color:var(--muted)}
+.flag{display:inline-block;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.14);flex:none;line-height:0}
+.flag svg{width:100%;height:100%;display:block}
+.menu.langmenu{min-width:200px}
+.langmenu .ltitle{font-size:12px;font-weight:700;color:var(--muted);margin:4px 10px 4px}
+.langmenu button{justify-content:flex-start;align-items:center;gap:10px}
+.langmenu button[aria-checked="true"]{font-weight:700}
+.langmenu button[aria-checked="true"]::after{content:'✓';margin-left:auto;color:var(--rose)}
+.mview,.mfill,.mopts,.mlang{display:none}
 @media (max-width:860px){
   body{height:var(--vvh,100dvh)}
   .bar{padding:8px 10px;gap:8px;flex-wrap:nowrap}
   .bar .group,#colSeg,.hide-m{display:none}
+  .show-m{display:inline}
+  .bar{gap:6px}
+  .app{position:relative}
+  .mlang{display:block;position:absolute;right:10px;top:9px;z-index:6}
+  .app.typing .mlang{display:none}
+  .langbtn{padding:7px 6px}
   .bar .btn{padding:7px 11px}
   .exbox{padding:5px 10px 5px 8px}
   .menu{min-width:min(330px,calc(100vw - 20px))}
+  #dlMenu{width:auto;max-width:calc(100vw - 20px)}
+  .menu small{white-space:normal}
   .mopts{display:block}
   .mopts .seg{margin:0 6px 6px}
   .app{flex-direction:column;align-items:stretch;padding:8px;gap:8px}
@@ -293,165 +316,171 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <body>
 
 <header class="bar">
-  <button class="btn go" id="tourBtn">✓ Get started</button>
-  <label class="exbox" id="exBox"><input type="checkbox" id="exampleToggle"><span><span class="hide-m">Show </span>Example</span></label>
+  <button class="btn go" id="tourBtn" data-i18n="getStarted">✓ Get started</button>
+  <label class="exbox" id="exBox"><input type="checkbox" id="exampleToggle"><span><span class="hide-m" data-i18n="showExample">Show Example</span><span class="show-m" data-i18n="exampleShort">Example</span></span></label>
   <div class="spacer"></div>
-  <div class="group"><span class="glabel">Output format</span>
-    <div class="seg fmt" id="fmtSeg" role="group" aria-label="Output format">
-      <button data-preview="desktop" aria-pressed="true">Desktop</button>
-      <button data-preview="phone" aria-pressed="false">Phone</button>
+  <div class="group"><span class="glabel" data-i18n="outputFormat">Output format</span>
+    <div class="seg fmt" id="fmtSeg" role="group" aria-label="Output format" data-i18n-aria="outputFormat">
+      <button data-preview="desktop" aria-pressed="true" data-i18n="desktop">Desktop</button>
+      <button data-preview="phone" aria-pressed="false" data-i18n="phone">Phone</button>
     </div></div>
-  <div class="seg col" id="colSeg" role="group" aria-label="Colours">
-    <button data-theme="colour" aria-pressed="true">Colour</button>
-    <button data-theme="bw" aria-pressed="false">Black &amp; white</button>
+  <div class="seg col" id="colSeg" role="group" aria-label="Colours" data-i18n-aria="colours">
+    <button data-theme="colour" aria-pressed="true" data-i18n="colour">Colour</button>
+    <button data-theme="bw" aria-pressed="false" data-i18n="bw">Black &amp; white</button>
   </div>
   <div class="actions">
     <div class="menuwrap">
-      <button class="btn primary" id="dlBtn" aria-haspopup="true" aria-expanded="false">Export ▾</button>
+      <button class="btn primary" id="dlBtn" aria-haspopup="true" aria-expanded="false" data-i18n="export">Export ▾</button>
       <div class="menu" id="dlMenu" hidden>
-        <div class="mrow"><button data-dl="desktop">Desktop wallpaper <small data-reslabel="desktop"></small></button><button class="caret" data-res="desktop" aria-label="Choose desktop wallpaper size" aria-expanded="false">▾</button></div>
-        <div class="mrow"><button data-dl="phone">Phone wallpaper <small data-reslabel="phone"></small></button><button class="caret" data-res="phone" aria-label="Choose phone wallpaper size" aria-expanded="false">▾</button></div>
+        <div class="mrow"><button data-dl="desktop"><span data-i18n="dlDesktop">Desktop wallpaper</span> <small data-reslabel="desktop"></small></button><button class="caret" data-res="desktop" aria-label="Choose desktop wallpaper size" data-i18n-aria="ariaResDesktop" aria-expanded="false">▾</button></div>
+        <div class="mrow"><button data-dl="phone"><span data-i18n="dlPhone">Phone wallpaper</span> <small data-reslabel="phone"></small></button><button class="caret" data-res="phone" aria-label="Choose phone wallpaper size" data-i18n-aria="ariaResPhone" aria-expanded="false">▾</button></div>
         <hr>
-        <div class="mrow"><button data-dl="collage-desktop">AI collage, desktop <small data-reslabel="collage-desktop"></small></button><button class="cog" data-cog="desktop" aria-label="Desktop collage settings" title="Collage settings">⚙</button><button class="caret" data-res="collage-desktop" aria-label="Choose desktop collage size" aria-expanded="false">▾</button></div>
-        <div class="mrow"><button data-dl="collage-phone">AI collage, phone <small data-reslabel="collage-phone"></small></button><button class="cog" data-cog="phone" aria-label="Phone collage settings" title="Collage settings">⚙</button><button class="caret" data-res="collage-phone" aria-label="Choose phone collage size" aria-expanded="false">▾</button></div>
+        <div class="mrow"><button data-dl="collage-desktop"><span data-i18n="dlCollageDesktop">AI collage, desktop</span> <small data-reslabel="collage-desktop"></small></button><button class="cog" data-cog="desktop" aria-label="Desktop collage settings" title="Collage settings" data-i18n-aria="ariaCogDesktop" data-i18n-title="collageSettings">⚙</button><button class="caret" data-res="collage-desktop" aria-label="Choose desktop collage size" data-i18n-aria="ariaResCollageDesktop" aria-expanded="false">▾</button></div>
+        <div class="mrow"><button data-dl="collage-phone"><span data-i18n="dlCollagePhone">AI collage, phone</span> <small data-reslabel="collage-phone"></small></button><button class="cog" data-cog="phone" aria-label="Phone collage settings" title="Collage settings" data-i18n-aria="ariaCogPhone" data-i18n-title="collageSettings">⚙</button><button class="caret" data-res="collage-phone" aria-label="Choose phone collage size" data-i18n-aria="ariaResCollagePhone" aria-expanded="false">▾</button></div>
         <div class="resmenu" id="resMenu" hidden></div>
       </div>
     </div>
     <div class="menuwrap">
-      <button class="btn icon" id="moreBtn" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋯</button>
+      <button class="btn icon" id="moreBtn" aria-label="More options" data-i18n-aria="moreOptions" aria-haspopup="true" aria-expanded="false">⋯</button>
       <div class="menu" id="moreMenu" hidden>
         <div class="mopts">
-          <p class="rtitle">Output format</p>
-          <div class="seg fmt" role="group" aria-label="Output format"><button data-preview="desktop" aria-pressed="true">Desktop</button><button data-preview="phone" aria-pressed="false">Phone</button></div>
-          <p class="rtitle">Colours</p>
-          <div class="seg col" role="group" aria-label="Colours"><button data-theme="colour" aria-pressed="true">Colour</button><button data-theme="bw" aria-pressed="false">Black &amp; white</button></div>
-          <p class="rtitle colonly">Poster background</p>
-          <div class="bgsw colonly" role="group" aria-label="Poster background colour"></div>
-          <button class="colonly bgresetm" id="bgResetM" hidden>Reset background</button>
+          <p class="rtitle" data-i18n="outputFormat">Output format</p>
+          <div class="seg fmt" role="group" aria-label="Output format" data-i18n-aria="outputFormat"><button data-preview="desktop" aria-pressed="true" data-i18n="desktop">Desktop</button><button data-preview="phone" aria-pressed="false" data-i18n="phone">Phone</button></div>
+          <p class="rtitle" data-i18n="colours">Colours</p>
+          <div class="seg col" role="group" aria-label="Colours" data-i18n-aria="colours"><button data-theme="colour" aria-pressed="true" data-i18n="colour">Colour</button><button data-theme="bw" aria-pressed="false" data-i18n="bw">Black &amp; white</button></div>
+          <p class="rtitle colonly" data-i18n="posterBackground">Poster background</p>
+          <div class="bgsw colonly" role="group" aria-label="Poster background colour" data-i18n-aria="bgAria"></div>
+          <button class="colonly bgresetm" id="bgResetM" hidden data-i18n="resetBackground">Reset background</button>
           <hr>
         </div>
         <button id="restoreAreas" hidden>Restore removed sections</button>
         <hr id="restoreHr" hidden>
-        <button id="saveFile">Save to file</button>
-        <button id="openFile">Open a saved file</button>
+        <button id="saveFile" data-i18n="saveFile">Save to file</button>
+        <button id="openFile" data-i18n="openFile">Open a saved file</button>
         <hr>
-        <button id="resetAll">Start over with a blank wheel</button>
+        <button id="resetAll" data-i18n="startOver">Start over with a blank wheel</button>
       </div>
+    </div>
+    <div class="menuwrap">
+      <button class="btn icon langbtn" id="langBtn" aria-label="Choose a language" title="Choose a language" data-i18n-aria="langBtnLabel" data-i18n-title="langBtnLabel" aria-haspopup="true" aria-expanded="false"><span class="flag" id="langFlag"></span><span class="lcaret">▾</span></button>
+      <div class="menu langmenu" id="langMenu" role="menu" hidden></div>
     </div>
   </div>
   <input type="file" id="fileIn" accept="application/json,.json" class="sr" tabindex="-1">
 </header>
 
 <main class="app mv-fill" id="app">
-  <div class="mview seg" id="mView" role="group" aria-label="View">
-    <button data-mv="fill" aria-pressed="true">Fill in</button>
-    <button data-mv="poster" aria-pressed="false">Whole poster</button>
+  <div class="mlang" id="mLangSlot"></div>
+  <div class="mview seg" id="mView" role="group" aria-label="View" data-i18n-aria="view">
+    <button data-mv="fill" aria-pressed="true" data-i18n="fillIn">Fill in</button>
+    <button data-mv="poster" aria-pressed="false" data-i18n="wholePoster">Whole poster</button>
   </div>
   <div class="mfill" id="mFill">
-    <canvas id="focusCv" aria-label="Close-up of the current life area"></canvas>
+    <canvas id="focusCv" aria-label="Close-up of the current life area" data-i18n-aria="ariaFocus"></canvas>
     <div class="mcard">
       <div class="mhead">
-        <button class="mnavb" id="mPrevArea" aria-label="Previous life area">‹</button>
+        <button class="mnavb" id="mPrevArea" aria-label="Previous life area" data-i18n-aria="prevAreaAria">‹</button>
         <span class="swatch" id="mSwatch"></span>
-        <input id="mName" aria-label="Life area name" maxlength="40">
+        <input id="mName" aria-label="Life area name" data-i18n-aria="areaNameAria" maxlength="40">
         <span class="mcount" id="mCount"></span>
-        <button class="mnavb" id="mNextArea" aria-label="Next life area">›</button>
+        <button class="mnavb" id="mNextArea" aria-label="Next life area" data-i18n-aria="nextAreaAria">›</button>
       </div>
-      <div class="mtabs" role="tablist" aria-label="Ring">
-        <button role="tab" data-mring="goals">Goals</button>
-        <button role="tab" data-mring="steps">Steps</button>
-        <button role="tab" data-mring="feel">Feelings</button>
+      <div class="mtabs" role="tablist" aria-label="Ring" data-i18n-aria="ringAria">
+        <button role="tab" data-mring="goals" data-i18n="tabGoals">Goals</button>
+        <button role="tab" data-mring="steps" data-i18n="tabSteps">Steps</button>
+        <button role="tab" data-mring="feel" data-i18n="tabFeel">Feelings</button>
       </div>
       <textarea id="mText" rows="3"></textarea>
       <span class="meter" id="mMeter"><span><i></i></span><em></em></span>
-      <p class="mnote" id="mNote" hidden>This is an example. Untick “Example” at the top to fill in your own.</p>
+      <p class="mnote" id="mNote" hidden data-i18n="mNote">This is an example. Untick “Example” at the top to fill in your own.</p>
       <div class="mnav">
-        <button class="btn" id="mBack">Back</button>
+        <button class="btn" id="mBack" data-i18n="back">Back</button>
         <button class="btn go grow" id="mFwd">Next</button>
       </div>
-      <div class="mdet">Also edit: <button class="link" data-f="title">Title</button> · <button class="link" data-f="name">Signature</button> · <button class="link" data-f="date">Date</button> · <button class="link danger" id="mRemove">Remove section</button></div>
+      <div class="mdet"><span data-i18n="alsoEdit">Also edit:</span> <button class="link" data-f="title" data-i18n="linkTitle">Title</button> · <button class="link" data-f="name" data-i18n="linkSignature">Signature</button> · <button class="link" data-f="date" data-i18n="linkDate">Date</button> · <button class="link danger" id="mRemove" data-i18n="removeSectionShort">Remove section</button></div>
     </div>
   </div>
   <div class="stage" id="stage">
-    <canvas id="poster" role="img" aria-label="Your goal wheel"></canvas>
+    <canvas id="poster" role="img" aria-label="Your goal wheel" data-i18n-aria="posterAria"></canvas>
     <div class="bgctl" id="bgWheel">
-      <label class="bgpick" title="Change the poster background colour"><span class="bgcustom bgdot"><input type="color" id="bgWheelIn" aria-label="Poster background colour"></span><span class="bgtext">Background colour</span></label>
-      <button type="button" class="bgreset" id="bgReset" title="Go back to the original background" hidden>Reset</button>
+      <label class="bgpick" title="Change the poster background colour" data-i18n-title="bgTitle"><span class="bgcustom bgdot"><input type="color" id="bgWheelIn" aria-label="Poster background colour" data-i18n-aria="bgAria"></span><span class="bgtext" data-i18n="bgText">Background colour</span></label>
+      <button type="button" class="bgreset" id="bgReset" title="Go back to the original background" data-i18n-title="bgResetTitle" data-i18n="reset" hidden>Reset</button>
     </div>
   </div>
 
-  <aside class="editor" id="editor" hidden aria-label="Edit life area">
-    <div id="edLocked"><h3>This is an example</h3><p>Look around for ideas. Untick “Show Example” at the top to go back to your own wheel and write in it.</p></div>
+  <aside class="editor" id="editor" hidden aria-label="Edit life area" data-i18n-aria="editorAria">
+    <div id="edLocked"><h3 data-i18n="exampleHead">This is an example</h3><p data-i18n="exampleLockedText">Look around for ideas. Untick “Show Example” at the top to go back to your own wheel and write in it.</p></div>
     <div id="edForm">
     <div class="area-head">
       <span class="swatch" id="areaSwatch"></span>
-      <input id="areaName" aria-label="Life area name" maxlength="40">
-      <button class="x" id="closeEd" aria-label="Close">×</button>
+      <input id="areaName" aria-label="Life area name" data-i18n-aria="areaNameAria" maxlength="40">
+      <button class="x" id="closeEd" aria-label="Close" data-i18n-aria="close">×</button>
     </div>
-    <label class="field" data-ring="goals"><span class="t"><b>Goals</b><small>outer ring</small></span>
-      <textarea data-ring="goals" rows="2" placeholder="One or more goals in this area"></textarea>
+    <label class="field" data-ring="goals"><span class="t"><b data-i18n="fieldGoals">Goals</b><small data-i18n="outerRing">outer ring</small></span>
+      <textarea data-ring="goals" rows="2" placeholder="One or more goals in this area" data-i18n-ph="phGoals"></textarea>
       <span class="meter"><span><i></i></span><em></em></span></label>
-    <label class="field" data-ring="steps"><span class="t"><b>Next two weeks</b><small>middle ring</small></span>
-      <textarea data-ring="steps" rows="2" placeholder="Steps I can take in the next two weeks"></textarea>
+    <label class="field" data-ring="steps"><span class="t"><b data-i18n="fieldSteps">Next two weeks</b><small data-i18n="middleRing">middle ring</small></span>
+      <textarea data-ring="steps" rows="2" placeholder="Steps I can take in the next two weeks" data-i18n-ph="phSteps"></textarea>
       <span class="meter"><span><i></i></span><em></em></span></label>
-    <label class="field" data-ring="feel"><span class="t"><b>How I’ll feel</b><small>inner ring</small></span>
-      <textarea data-ring="feel" rows="2" placeholder="How I feel with this goal achieved"></textarea>
+    <label class="field" data-ring="feel"><span class="t"><b data-i18n="fieldFeel">How I’ll feel</b><small data-i18n="innerRing">inner ring</small></span>
+      <textarea data-ring="feel" rows="2" placeholder="How I feel with this goal achieved" data-i18n-ph="phFeel"></textarea>
       <span class="meter"><span><i></i></span><em></em></span></label>
-    <p class="keyhint">Press Enter to move on. Shift+Enter starts a new line.</p>
+    <p class="keyhint" data-i18n="keyHint">Press Enter to move on. Shift+Enter starts a new line.</p>
     <div class="row">
-      <button class="btn" id="prevArea">Previous</button>
-      <button class="btn" id="nextArea">Next area</button>
-      <button class="btn primary grow" id="doneBtn">Done</button>
+      <button class="btn" id="prevArea" data-i18n="previous">Previous</button>
+      <button class="btn" id="nextArea" data-i18n="nextArea">Next area</button>
+      <button class="btn primary grow" id="doneBtn" data-i18n="done">Done</button>
     </div>
-    <div class="edfoot"><button class="link danger" id="removeArea" title="Hide this section from the poster. Refreshing the page brings it back.">Remove this section</button></div>
+    <div class="edfoot"><button class="link danger" id="removeArea" title="Hide this section from the poster. Refreshing the page brings it back." data-i18n-title="removeSectionTitle" data-i18n="removeSection">Remove this section</button></div>
     </div>
   </aside>
 </main>
 
-<div class="pop" id="fieldPop" hidden role="dialog" aria-label="Edit poster detail">
+<div class="pop" id="fieldPop" hidden role="dialog" aria-label="Edit poster detail" data-i18n-aria="popAria">
   <label><span id="fpLabel">Title</span><input id="fpInput"></label>
   <div id="sigTools" hidden>
-    <p class="or">or</p>
+    <p class="or" data-i18n="or">or</p>
     <button class="btn" id="sigUpload" style="width:100%">Upload a picture of your signature</button>
-    <p class="tiny">Sign on white paper and take a photo. The white background is removed for you.</p>
-    <button class="link danger" id="sigRemove" hidden>Remove signature picture</button>
+    <p class="tiny" data-i18n="sigTip">Sign on white paper and take a photo. The white background is removed for you.</p>
+    <button class="link danger" id="sigRemove" hidden data-i18n="sigRemove">Remove signature picture</button>
     <input type="file" id="sigFile" accept="image/*" class="sr" tabindex="-1">
   </div>
-  <div class="row"><button class="btn primary" id="fpDone">Done</button></div>
+  <div class="row"><button class="btn primary" id="fpDone" data-i18n="done">Done</button></div>
 </div>
 
-<dialog id="collageDlg" aria-label="AI goal collage">
+<dialog id="collageDlg" aria-label="AI goal collage" data-i18n-aria="collageAria">
   <div class="cdlg">
     <div class="dlghead">
       <h2 id="cTitle">Your goal collage</h2>
       <div class="row">
-        <button class="x gear" id="cSettingsBtn" aria-label="Collage settings" aria-expanded="false" title="Collage settings">⚙</button>
-        <button class="x" id="closeDlg" aria-label="Close">×</button>
+        <button class="x gear" id="cSettingsBtn" aria-label="Collage settings" aria-expanded="false" title="Collage settings" data-i18n-aria="collageSettings" data-i18n-title="collageSettings">⚙</button>
+        <button class="x" id="closeDlg" aria-label="Close" data-i18n-aria="close">×</button>
       </div>
     </div>
-    <div class="cwrap"><canvas id="cCanvas" aria-label="Your goal collage"></canvas></div>
+    <div class="cwrap"><canvas id="cCanvas" aria-label="Your goal collage" data-i18n-aria="collageTitle"></canvas></div>
     <div class="cprog"><span class="cbar"><i id="cBar"></i></span><span class="cstatus" id="cStatus" aria-live="polite"></span></div>
     <div class="row" id="cActions">
       <button class="btn primary grow" id="cDownload" disabled>Download</button>
-      <button class="btn" id="cAgain">Make a new one</button>
+      <button class="btn" id="cAgain" data-i18n="makeNew">Make a new one</button>
     </div>
     <div class="csettings" id="cSettings" hidden>
-      <label class="inp"><span>Picture style</span>
+      <label class="inp"><span data-i18n="pictureStyle">Picture style</span>
         <select id="cStyle">
-          <option value="cartoon">Cartoon (clear and colourful)</option>
-          <option value="storybook">Storybook illustration</option>
-          <option value="anim3d">3D animated film</option>
-          <option value="watercolour">Watercolour</option>
-          <option value="photo">Realistic photo</option>
+          <option value="cartoon" data-i18n="styleCartoon">Cartoon (clear and colourful)</option>
+          <option value="storybook" data-i18n="styleStorybook">Storybook illustration</option>
+          <option value="anim3d" data-i18n="styleAnim3d">3D animated film</option>
+          <option value="watercolour" data-i18n="styleWatercolour">Watercolour</option>
+          <option value="photo" data-i18n="stylePhoto">Realistic photo</option>
         </select></label>
-      <label class="inp"><span>Prompt for each picture <button type="button" class="link" id="cResetTpl">Reset to default</button></span>
+      <label class="inp"><span><span data-i18n="promptLabel">Prompt for each picture</span> <button type="button" class="link" id="cResetTpl" data-i18n="resetToDefault">Reset to default</button></span>
         <textarea id="cTpl" rows="5"></textarea></label>
-      <p class="note">One picture is made for each life area, then all of them are blended into one collage. In the prompt, {style} is the picture style, {goal} the goal, {steps} the next steps and {feeling} the feeling.</p>
-      <label class="cchk"><input type="checkbox" id="cLabels"> Show the life area names on the collage</label>
-      <button class="btn primary" id="cMake" style="width:100%;margin-top:10px">Make collage with these settings</button>
+      <p class="note" data-i18n="promptEnglishNote"></p>
+      <p class="note" data-i18n="promptNote">One picture is made for each life area, then all of them are blended into one collage. In the prompt, {style} is the picture style, {goal} the goal, {steps} the next steps and {feeling} the feeling.</p>
+      <label class="cchk"><input type="checkbox" id="cLabels"> <span data-i18n="showAreaNames">Show the life area names on the collage</span></label>
+      <button class="btn primary" id="cMake" style="width:100%;margin-top:10px" data-i18n="makeWithSettings">Make collage with these settings</button>
     </div>
   </div>
-</dialog></dialog>
+</dialog>
 
 <div id="tour" hidden>
   <div class="tour-block"></div>
@@ -464,39 +493,982 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
     <p class="tour-count" id="tourCount"></p>
     <h3 id="tourTitle"></h3>
     <p id="tourText"></p>
-    <div class="row"><button class="link" id="tourSkip">Skip tour</button><span class="spacer"></span><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div>
+    <div class="row"><button class="link" id="tourSkip" data-i18n="skipTour">Skip tour</button><span class="spacer"></span><button class="btn" id="tourBack" data-i18n="back">Back</button><button class="btn primary" id="tourNext">Next</button></div>
   </div>
 </div>
 
-<div class="brand" aria-label="App version">Goal Wheel <span class="ver" id="appVer"></span></div>
+<div class="brand" aria-label="App version" data-i18n-aria="appVersionAria"><span data-i18n="appName">Goal Wheel</span> <span class="ver" id="appVer"></span></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.25';
+const APP_VERSION = 'v1.26';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
-const DEFAULT_AREAS = ['Spiritual development','Intimate relationships','Career','Friends & family','Health','Finance','Hobbies'];
+// ---------- languages ----------
+// All words shown to people live in I18N (one block per language). t('key') picks the current language.
+const I18N = {
+  en: {
+    "appName": "Goal Wheel",
+    "langMenuTitle": "Language",
+    "langBtnLabel": "Choose a language",
+    "getStarted": "✓ Get started",
+    "showExample": "Show Example",
+    "exampleShort": "Example",
+    "outputFormat": "Output format",
+    "desktop": "Desktop",
+    "phone": "Phone",
+    "colours": "Colours",
+    "colour": "Colour",
+    "bw": "Black & white",
+    "export": "Export ▾",
+    "dlDesktop": "Desktop wallpaper",
+    "dlPhone": "Phone wallpaper",
+    "dlCollageDesktop": "AI collage, desktop",
+    "dlCollagePhone": "AI collage, phone",
+    "ariaResDesktop": "Choose desktop wallpaper size",
+    "ariaResPhone": "Choose phone wallpaper size",
+    "ariaResCollageDesktop": "Choose desktop collage size",
+    "ariaResCollagePhone": "Choose phone collage size",
+    "ariaCogDesktop": "Desktop collage settings",
+    "ariaCogPhone": "Phone collage settings",
+    "collageSettings": "Collage settings",
+    "moreOptions": "More options",
+    "posterBackground": "Poster background",
+    "resetBackground": "Reset background",
+    "restoreOne": "Restore 1 removed section",
+    "restoreMany": "Restore {n} removed sections",
+    "saveFile": "Save to file",
+    "openFile": "Open a saved file",
+    "startOver": "Start over with a blank wheel",
+    "view": "View",
+    "fillIn": "Fill in",
+    "wholePoster": "Whole poster",
+    "ariaFocus": "Close-up of the current life area",
+    "prevAreaAria": "Previous life area",
+    "nextAreaAria": "Next life area",
+    "areaNameAria": "Life area name",
+    "ringAria": "Ring",
+    "tabGoals": "Goals",
+    "tabSteps": "Steps",
+    "tabFeel": "Feelings",
+    "mNote": "This is an example. Untick “Example” at the top to fill in your own.",
+    "back": "Back",
+    "next": "Next",
+    "seeMyPoster": "See my poster",
+    "alsoEdit": "Also edit:",
+    "linkTitle": "Title",
+    "linkSignature": "Signature",
+    "linkDate": "Date",
+    "removeSectionShort": "Remove section",
+    "posterAria": "Your goal wheel",
+    "bgTitle": "Change the poster background colour",
+    "bgAria": "Poster background colour",
+    "bgText": "Background colour",
+    "reset": "Reset",
+    "bgResetTitle": "Go back to the original background",
+    "bgAnyColour": "Choose any colour",
+    "bgAnyColourAria": "Choose any background colour",
+    "bgPresetAria": "{name} background",
+    "bgPresets": ["Lilac", "Cream", "Blush", "Peach", "Mint", "Sky", "Sage", "White"],
+    "editorAria": "Edit life area",
+    "exampleHead": "This is an example",
+    "exampleLockedText": "Look around for ideas. Untick “Show Example” at the top to go back to your own wheel and write in it.",
+    "close": "Close",
+    "fieldGoals": "Goals",
+    "fieldSteps": "Next two weeks",
+    "fieldFeel": "How I’ll feel",
+    "outerRing": "outer ring",
+    "middleRing": "middle ring",
+    "innerRing": "inner ring",
+    "phGoals": "One or more goals in this area",
+    "phSteps": "Steps I can take in the next two weeks",
+    "phFeel": "How I feel with this goal achieved",
+    "phFeelMobile": "How I’ll feel with this goal achieved",
+    "keyHint": "Press Enter to move on. Shift+Enter starts a new line.",
+    "previous": "Previous",
+    "nextArea": "Next area",
+    "done": "Done",
+    "removeSection": "Remove this section",
+    "removeSectionTitle": "Hide this section from the poster. Refreshing the page brings it back.",
+    "popAria": "Edit poster detail",
+    "or": "or",
+    "sigUpload": "Upload a picture of your signature",
+    "sigUploadAgain": "Upload a different signature picture",
+    "sigTip": "Sign on white paper and take a photo. The white background is removed for you.",
+    "sigRemove": "Remove signature picture",
+    "popTitle": "Title",
+    "popSigned": "Signed",
+    "popDate": "Date",
+    "popNamePh": "Your name, or leave blank to sign by hand",
+    "collageAria": "AI goal collage",
+    "collageTitle": "Your goal collage",
+    "collageTitleDesktop": "Your goal collage: desktop",
+    "collageTitlePhone": "Your goal collage: phone",
+    "download": "Download",
+    "downloadDesktop": "Download desktop collage",
+    "downloadPhone": "Download phone collage",
+    "makeNew": "Make a new one",
+    "pictureStyle": "Picture style",
+    "styleCartoon": "Cartoon (clear and colourful)",
+    "styleStorybook": "Storybook illustration",
+    "styleAnim3d": "3D animated film",
+    "styleWatercolour": "Watercolour",
+    "stylePhoto": "Realistic photo",
+    "promptLabel": "Prompt for each picture",
+    "resetToDefault": "Reset to default",
+    "promptNote": "One picture is made for each life area, then all of them are blended into one collage. In the prompt, {style} is the picture style, {goal} the goal, {steps} the next steps and {feeling} the feeling.",
+    "promptEnglishNote": "The prompt is in English because the picture maker understands English best. Your goals can be in any language.",
+    "showAreaNames": "Show the life area names on the collage",
+    "makeWithSettings": "Make collage with these settings",
+    "skipTour": "Skip tour",
+    "finish": "Finish",
+    "stepOf": "Step {i} of {n}",
+    "appVersionAria": "App version",
+    "defaultTitle": "My Goals",
+    "defaultAreas": ["Spiritual development", "Intimate relationships", "Career", "Friends & family", "Health", "Finance", "Hobbies"],
+    "legend": [["GOALS", "One or more goals in this area"], ["STEPS", "Steps I can take in the next 2 weeks"], ["FEELINGS", "How I feel with this goal achieved"]],
+    "ringGoals": "goals",
+    "ringSteps": "next steps",
+    "ringFeel": "feeling",
+    "nameThisArea": "Name this area",
+    "signed": "Signed",
+    "yourName": "Your name",
+    "dateLabel": "Date",
+    "resHdLaptop": "HD laptop",
+    "resUltrawide": "Ultrawide",
+    "chooseSize": "Choose a size",
+    "customSize": "Custom size…",
+    "widthAria": "Width in pixels",
+    "heightAria": "Height in pixels",
+    "use": "Use",
+    "sizeRange": "Use a width and height between 320 and 8000 pixels",
+    "wallpaperSizeSet": "Wallpaper size set to {size}",
+    "collageSizeSet": "Collage size set to {size}",
+    "fitsWell": "Fits comfortably",
+    "tooLong": "Too long to fit, try shortening",
+    "verySmall": "Very small, consider shortening",
+    "gettingSmall": "Getting small",
+    "toastExampleEdit": "This is an example. Untick “Show Example” to edit your own wheel.",
+    "toastExampleEditMobile": "This is an example. Untick “Example” to edit your own wheel.",
+    "toastExampleChange": "This is an example. Untick “Show Example” to change your own wheel.",
+    "toastHerePoster": "Here’s your poster. Tap Export to save it.",
+    "toastSigAdded": "Signature added",
+    "toastSigBad": "That picture couldn’t be used. Try a clear photo of your signature on white paper.",
+    "toastSigRemoved": "Signature picture removed",
+    "toastBgReset": "Background reset",
+    "toastMinSections": "The wheel needs at least {n} sections",
+    "toastRemoved": "“{name}” removed. Refresh the page, or use ⋯ → Restore, to bring it back.",
+    "sectionFallback": "Section",
+    "toastAllBack": "All sections are back",
+    "toastExportedDesktop": "Exported desktop wallpaper",
+    "toastExportedPhone": "Exported phone wallpaper",
+    "toastSaved": "Saved to file",
+    "toastOpened": "Opened your saved wheel",
+    "toastBadFile": "That file isn’t a saved goal wheel",
+    "confirmReset": "Clear everything and start a blank wheel? Save to file first if you want to keep this one.",
+    "toastAreaBack": "Your missing life area is back",
+    "toastLang": "Language: {name}",
+    "painting": "Painting…",
+    "pictureUnavailable": "Picture unavailable",
+    "statusNoGoals": "Write at least one goal on the wheel first, then try again.",
+    "statusPainting": "Painting picture {i} of {n}…",
+    "statusNoService": "The picture service didn’t respond. Please try again in a few minutes.",
+    "statusFailedOne": "1 picture couldn’t be made. Click “Make a new one” to try again.",
+    "statusFailedMany": "{n} pictures couldn’t be made. Click “Make a new one” to try again.",
+    "statusReady": "Your collage is ready.",
+    "statusAdjust": "Adjust the settings below, then click “Make collage with these settings”.",
+    "toastPromptReset": "Prompt reset",
+    "toastCollageBlocked": "Your browser blocked saving this collage. Right-click it and choose “Save image as”.",
+    "toastCollageNotSaved": "The collage couldn’t be saved.",
+    "toastCollageDownloaded": "Downloaded your collage",
+    "fileWheel": "goal-wheel",
+    "fileCollage": "goal-collage",
+    "fileDesktop": "desktop",
+    "filePhone": "phone",
+    "fileMyGoals": "my-goals",
+    "exampleTitle": "Sam’s Goals",
+    "exampleAreas": [["Spiritual development", "Meditate every morning\nSpend a weekend on retreat", "Sit quietly for 10 minutes after waking", "Calm and centred"], ["Intimate relationships", "More quality time together, with phones away", "Book a weekly date night", "Loved and close"], ["Career", "Start my own creative business", "Sketch my business idea and talk to 3 people about it", "Proud and free"], ["Friends & family", "See family every month and call friends more often", "Call Mum on Sunday", "Connected"], ["Health", "Run a 10k and sleep 8 hours a night", "Go running twice a week", "Strong and full of energy"], ["Finance", "Save for a trip around Japan", "Set up a monthly savings transfer", "Secure and excited"], ["Hobbies", "Learn to play the guitar", "Practise for 15 minutes every day", "Joyful"]],
+    "mobileTour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your wheel, up close", "This shows the part of your life you are working on. Swipe it left or right to turn the wheel, or tap a ring to jump straight to it."], ["Which part of your life", "This is the slice you are filling in. Tap the name to change it, and use the ‹ and › arrows to move around the wheel."], ["GOALS, STEPS, FEELINGS", "Each slice has three rings. Blue is your goals, orange is small steps for the next two weeks, and pink is how you will feel when your goal comes true. Tap one to write in it."], ["Type here", "Write in this box. Your words appear on the wheel straight away, curved to fit."], ["Next and Back", "Tap Next to move to the next ring, and then on to the next part of your life. Back takes you back one step."], ["Title, signature and date", "Tap these to change the title, sign your name (or add a photo of your real signature) and set the date."], ["See the whole poster", "Tap “Whole poster” to see everything at once. Tap any slice there to jump back and fill it in."], ["Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Export", "When you are happy, tap Export to save your wheel as a phone or computer wallpaper, or let AI make a collage with a picture for each of your goals."], ["More options", "Tap here to choose a phone or desktop poster, colour or black and white, and to save your wheel to a file or start a fresh one."], ["Language", "Tap the flag to choose your language."], ["That’s it!", "Tap Get started any time to see this tour again. Have fun dreaming big!"]],
+    "tour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your GOALS", "The big outside ring is for your goals. Click on it, then type what you would love to have in this part of your life."], ["Your STEPS", "The middle ring is for small steps you can take in the next two weeks to get closer to your goal."], ["Your FEELINGS", "The inside ring, next to the heart, is for how you will feel when your goal comes true. Happy? Free? Proud?"], ["Life areas", "Each slice is one part of your life. Click the name to change it to anything you like."], ["Typing in a slice", "Click any slice and type in the box on the right. Press Enter to jump to the next ring, and Enter again to move to the next part of your life."], ["The title", "Click the title to change it."], ["Sign your name", "Click here to sign. You can type your name, or upload a photo of your real signature."], ["The date", "Click the date to change it."], ["Output format", "Pick Desktop for your computer, or Phone to make a tall picture for your phone."], ["Colour or black & white", "Choose a colourful wheel, or black and white like a printed worksheet."], ["Background colour", "Click here to choose any background colour for your poster. The text changes colour automatically so it stays easy to read, and Reset takes you back to the original."], ["Show Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Export", "When you are happy, click Export. Save your wheel as a wallpaper for your computer or phone, or let AI make a collage with a picture for each of your goals."], ["Save your work", "Click here to save your wheel to a file, open it again later, or start a fresh one. Your wheel is also kept in this browser for you."], ["Language", "Click the flag to choose your language."], ["That’s it!", "Click Get started any time to see this tour again. Have fun dreaming big!"]]
+  },
+  es: {
+    "appName": "Rueda de metas",
+    "langMenuTitle": "Idioma",
+    "langBtnLabel": "Elige un idioma",
+    "getStarted": "✓ Empezar",
+    "showExample": "Ver ejemplo",
+    "exampleShort": "Ejemplo",
+    "outputFormat": "Formato",
+    "desktop": "Escritorio",
+    "phone": "Móvil",
+    "colours": "Colores",
+    "colour": "Color",
+    "bw": "Blanco y negro",
+    "export": "Exportar ▾",
+    "dlDesktop": "Fondo de escritorio",
+    "dlPhone": "Fondo para el móvil",
+    "dlCollageDesktop": "Collage con IA, escritorio",
+    "dlCollagePhone": "Collage con IA, móvil",
+    "ariaResDesktop": "Elige el tamaño del fondo de escritorio",
+    "ariaResPhone": "Elige el tamaño del fondo para el móvil",
+    "ariaResCollageDesktop": "Elige el tamaño del collage de escritorio",
+    "ariaResCollagePhone": "Elige el tamaño del collage para el móvil",
+    "ariaCogDesktop": "Ajustes del collage de escritorio",
+    "ariaCogPhone": "Ajustes del collage para el móvil",
+    "collageSettings": "Ajustes del collage",
+    "moreOptions": "Más opciones",
+    "posterBackground": "Fondo del póster",
+    "resetBackground": "Restablecer fondo",
+    "restoreOne": "Recuperar 1 sección quitada",
+    "restoreMany": "Recuperar {n} secciones quitadas",
+    "saveFile": "Guardar en un archivo",
+    "openFile": "Abrir un archivo guardado",
+    "startOver": "Empezar de cero con una rueda en blanco",
+    "view": "Ver",
+    "fillIn": "Rellenar",
+    "wholePoster": "Póster completo",
+    "ariaFocus": "Vista de cerca del área de vida actual",
+    "prevAreaAria": "Área de vida anterior",
+    "nextAreaAria": "Siguiente área de vida",
+    "areaNameAria": "Nombre del área de vida",
+    "ringAria": "Anillo",
+    "tabGoals": "Metas",
+    "tabSteps": "Pasos",
+    "tabFeel": "Emociones",
+    "mNote": "Esto es un ejemplo. Desmarca «Ejemplo» arriba para rellenar tu propia rueda.",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "seeMyPoster": "Ver mi póster",
+    "alsoEdit": "Editar también:",
+    "linkTitle": "Título",
+    "linkSignature": "Firma",
+    "linkDate": "Fecha",
+    "removeSectionShort": "Quitar sección",
+    "posterAria": "Tu rueda de metas",
+    "bgTitle": "Cambia el color de fondo del póster",
+    "bgAria": "Color de fondo del póster",
+    "bgText": "Color de fondo",
+    "reset": "Restablecer",
+    "bgResetTitle": "Volver al fondo original",
+    "bgAnyColour": "Elige cualquier color",
+    "bgAnyColourAria": "Elige cualquier color de fondo",
+    "bgPresetAria": "Fondo {name}",
+    "bgPresets": ["Lila", "Crema", "Rosa palo", "Melocotón", "Menta", "Cielo", "Salvia", "Blanco"],
+    "editorAria": "Editar área de vida",
+    "exampleHead": "Esto es un ejemplo",
+    "exampleLockedText": "Échale un vistazo para coger ideas. Desmarca «Ver ejemplo» arriba para volver a tu propia rueda y escribir en ella.",
+    "close": "Cerrar",
+    "fieldGoals": "Metas",
+    "fieldSteps": "Próximas dos semanas",
+    "fieldFeel": "Cómo me sentiré",
+    "outerRing": "anillo exterior",
+    "middleRing": "anillo central",
+    "innerRing": "anillo interior",
+    "phGoals": "Una o varias metas en esta área",
+    "phSteps": "Pasos que puedo dar en las próximas dos semanas",
+    "phFeel": "Cómo me siento con esta meta cumplida",
+    "phFeelMobile": "Cómo me sentiré con esta meta cumplida",
+    "keyHint": "Pulsa Intro para seguir. Mayús+Intro empieza una línea nueva.",
+    "previous": "Anterior",
+    "nextArea": "Siguiente área",
+    "done": "Listo",
+    "removeSection": "Quitar esta sección",
+    "removeSectionTitle": "Oculta esta sección del póster. Si recargas la página, vuelve a aparecer.",
+    "popAria": "Editar detalle del póster",
+    "or": "o",
+    "sigUpload": "Sube una foto de tu firma",
+    "sigUploadAgain": "Sube otra foto de tu firma",
+    "sigTip": "Firma en un papel blanco y hazle una foto. El fondo blanco se quita solo.",
+    "sigRemove": "Quitar la foto de la firma",
+    "popTitle": "Título",
+    "popSigned": "Firmado",
+    "popDate": "Fecha",
+    "popNamePh": "Tu nombre, o déjalo en blanco para firmar a mano",
+    "collageAria": "Collage de metas con IA",
+    "collageTitle": "Tu collage de metas",
+    "collageTitleDesktop": "Tu collage de metas: escritorio",
+    "collageTitlePhone": "Tu collage de metas: móvil",
+    "download": "Descargar",
+    "downloadDesktop": "Descargar collage de escritorio",
+    "downloadPhone": "Descargar collage para el móvil",
+    "makeNew": "Crear otro",
+    "pictureStyle": "Estilo de imagen",
+    "styleCartoon": "Dibujos animados (claro y colorido)",
+    "styleStorybook": "Ilustración de cuento",
+    "styleAnim3d": "Película de animación 3D",
+    "styleWatercolour": "Acuarela",
+    "stylePhoto": "Foto realista",
+    "promptLabel": "Instrucción para cada imagen",
+    "resetToDefault": "Volver a la original",
+    "promptNote": "Se crea una imagen para cada área de vida y luego todas se unen en un solo collage. En la instrucción, {style} es el estilo de imagen, {goal} la meta, {steps} los próximos pasos y {feeling} la emoción.",
+    "promptEnglishNote": "La instrucción está en inglés porque el creador de imágenes entiende mejor el inglés. Tus metas pueden estar en cualquier idioma.",
+    "showAreaNames": "Mostrar los nombres de las áreas de vida en el collage",
+    "makeWithSettings": "Crear collage con estos ajustes",
+    "skipTour": "Saltar el recorrido",
+    "finish": "Terminar",
+    "stepOf": "Paso {i} de {n}",
+    "appVersionAria": "Versión de la aplicación",
+    "defaultTitle": "Mis metas",
+    "defaultAreas": ["Desarrollo espiritual", "Pareja", "Carrera profesional", "Amigos y familia", "Salud", "Finanzas", "Aficiones"],
+    "legend": [["METAS", "Una o varias metas en esta área"], ["PASOS", "Pasos que puedo dar en las próximas 2 semanas"], ["EMOCIONES", "Cómo me siento con esta meta cumplida"]],
+    "ringGoals": "metas",
+    "ringSteps": "próximos pasos",
+    "ringFeel": "emoción",
+    "nameThisArea": "Ponle nombre a esta área",
+    "signed": "Firmado",
+    "yourName": "Tu nombre",
+    "dateLabel": "Fecha",
+    "resHdLaptop": "Portátil HD",
+    "resUltrawide": "Ultrapanorámico",
+    "chooseSize": "Elige un tamaño",
+    "customSize": "Tamaño personalizado…",
+    "widthAria": "Ancho en píxeles",
+    "heightAria": "Alto en píxeles",
+    "use": "Usar",
+    "sizeRange": "Usa un ancho y un alto de entre 320 y 8000 píxeles",
+    "wallpaperSizeSet": "Tamaño del fondo de pantalla: {size}",
+    "collageSizeSet": "Tamaño del collage: {size}",
+    "fitsWell": "Cabe sin problema",
+    "tooLong": "Demasiado largo para que quepa, prueba a acortarlo",
+    "verySmall": "Muy pequeño, quizá convenga acortarlo",
+    "gettingSmall": "Se está quedando pequeño",
+    "toastExampleEdit": "Esto es un ejemplo. Desmarca «Ver ejemplo» para editar tu propia rueda.",
+    "toastExampleEditMobile": "Esto es un ejemplo. Desmarca «Ejemplo» para editar tu propia rueda.",
+    "toastExampleChange": "Esto es un ejemplo. Desmarca «Ver ejemplo» para cambiar tu propia rueda.",
+    "toastHerePoster": "Aquí tienes tu póster. Toca Exportar para guardarlo.",
+    "toastSigAdded": "Firma añadida",
+    "toastSigBad": "No se ha podido usar esa imagen. Prueba con una foto nítida de tu firma en un papel blanco.",
+    "toastSigRemoved": "Foto de la firma quitada",
+    "toastBgReset": "Fondo restablecido",
+    "toastMinSections": "La rueda necesita al menos {n} secciones",
+    "toastRemoved": "«{name}» quitada. Recarga la página o usa ⋯ → Recuperar para que vuelva.",
+    "sectionFallback": "Sección",
+    "toastAllBack": "Todas las secciones han vuelto",
+    "toastExportedDesktop": "Fondo de escritorio exportado",
+    "toastExportedPhone": "Fondo para el móvil exportado",
+    "toastSaved": "Guardado en un archivo",
+    "toastOpened": "Se ha abierto tu rueda guardada",
+    "toastBadFile": "Ese archivo no es una rueda de metas guardada",
+    "confirmReset": "¿Borrar todo y empezar una rueda en blanco? Si quieres conservar esta, guárdala antes en un archivo.",
+    "toastAreaBack": "Tu área de vida que faltaba ha vuelto",
+    "toastLang": "Idioma: {name}",
+    "painting": "Pintando…",
+    "pictureUnavailable": "Imagen no disponible",
+    "statusNoGoals": "Escribe primero al menos una meta en la rueda y vuelve a intentarlo.",
+    "statusPainting": "Pintando la imagen {i} de {n}…",
+    "statusNoService": "El servicio de imágenes no ha respondido. Vuelve a intentarlo dentro de unos minutos.",
+    "statusFailedOne": "No se ha podido crear 1 imagen. Haz clic en «Crear otro» para intentarlo de nuevo.",
+    "statusFailedMany": "No se han podido crear {n} imágenes. Haz clic en «Crear otro» para intentarlo de nuevo.",
+    "statusReady": "Tu collage está listo.",
+    "statusAdjust": "Cambia los ajustes de abajo y luego haz clic en «Crear collage con estos ajustes».",
+    "toastPromptReset": "Instrucción restablecida",
+    "toastCollageBlocked": "Tu navegador no ha dejado guardar este collage. Haz clic derecho sobre él y elige «Guardar imagen como».",
+    "toastCollageNotSaved": "No se ha podido guardar el collage.",
+    "toastCollageDownloaded": "Collage descargado",
+    "fileWheel": "rueda-de-metas",
+    "fileCollage": "collage-de-metas",
+    "fileDesktop": "escritorio",
+    "filePhone": "movil",
+    "fileMyGoals": "mis-metas",
+    "exampleTitle": "Las metas de Sam",
+    "exampleAreas": [["Desarrollo espiritual", "Meditar cada mañana\nHacer un retiro de fin de semana", "Quedarme en silencio 10 minutos al despertar", "Calma y equilibrio"], ["Pareja", "Más tiempo de calidad juntos, sin móviles", "Reservar una cita en pareja cada semana", "Amor y cercanía"], ["Carrera profesional", "Montar mi propio negocio creativo", "Esbozar mi idea de negocio y comentarla con 3 personas", "Orgullo y libertad"], ["Amigos y familia", "Ver a la familia cada mes y llamar más a mis amigos", "Llamar a mamá el domingo", "Conexión"], ["Salud", "Correr una 10k y dormir 8 horas cada noche", "Salir a correr dos veces por semana", "Fuerza y mucha energía"], ["Finanzas", "Ahorrar para un viaje por Japón", "Programar una transferencia mensual a mis ahorros", "Seguridad e ilusión"], ["Aficiones", "Aprender a tocar la guitarra", "Practicar 15 minutos cada día", "Alegría"]],
+    "mobileTour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tu rueda, de cerca", "Aquí ves la parte de tu vida en la que estás trabajando. Desliza a la izquierda o a la derecha para girar la rueda, o toca un anillo para ir directo a él."], ["Qué parte de tu vida", "Este es el trozo que estás rellenando. Toca el nombre para cambiarlo y usa las flechas ‹ y › para moverte por la rueda."], ["METAS, PASOS, EMOCIONES", "Cada trozo tiene tres anillos. El azul es para tus metas, el naranja para pequeños pasos de las próximas dos semanas y el rosa para cómo te sentirás cuando tu meta se cumpla. Toca uno para escribir en él."], ["Escribe aquí", "Escribe en este cuadro. Tus palabras aparecen en la rueda al momento, curvadas para que encajen."], ["Siguiente y Atrás", "Toca Siguiente para pasar al siguiente anillo y luego a la siguiente parte de tu vida. Atrás te lleva un paso hacia atrás."], ["Título, firma y fecha", "Toca aquí para cambiar el título, firmar con tu nombre (o añadir una foto de tu firma de verdad) y poner la fecha."], ["Ver el póster completo", "Toca «Póster completo» para verlo todo a la vez. Ahí puedes tocar cualquier trozo para volver a él y rellenarlo."], ["Ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Exportar", "Cuando te guste cómo ha quedado, toca Exportar para guardar tu rueda como fondo de pantalla para el móvil o el ordenador, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Más opciones", "Toca aquí para elegir un póster para el móvil o el escritorio, en color o en blanco y negro, y para guardar tu rueda en un archivo o empezar una nueva."], ["Idioma", "Toca la bandera para elegir tu idioma."], ["¡Y ya está!", "Toca Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]],
+    "tour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tus METAS", "El anillo grande de fuera es para tus metas. Haz clic en él y escribe lo que te encantaría tener en esta parte de tu vida."], ["Tus PASOS", "El anillo del medio es para pequeños pasos que puedes dar en las próximas dos semanas para acercarte a tu meta."], ["Tus EMOCIONES", "El anillo de dentro, junto al corazón, es para cómo te sentirás cuando tu meta se cumpla. ¿Felicidad? ¿Libertad? ¿Orgullo?"], ["Áreas de vida", "Cada trozo es una parte de tu vida. Haz clic en el nombre para cambiarlo por el que tú quieras."], ["Escribir en un trozo", "Haz clic en cualquier trozo y escribe en el cuadro de la derecha. Pulsa Intro para saltar al siguiente anillo, y otra vez Intro para pasar a la siguiente parte de tu vida."], ["El título", "Haz clic en el título para cambiarlo."], ["Firma con tu nombre", "Haz clic aquí para firmar. Puedes escribir tu nombre o subir una foto de tu firma de verdad."], ["La fecha", "Haz clic en la fecha para cambiarla."], ["Formato", "Elige Escritorio para tu ordenador, o Móvil para hacer una imagen alargada para tu móvil."], ["Color o blanco y negro", "Elige una rueda llena de color, o en blanco y negro como una ficha impresa."], ["Color de fondo", "Haz clic aquí para elegir el color de fondo que quieras para tu póster. El texto cambia de color solo para que se siga leyendo bien, y Restablecer te devuelve al original."], ["Ver ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Exportar", "Cuando te guste cómo ha quedado, haz clic en Exportar. Guarda tu rueda como fondo de pantalla para el ordenador o el móvil, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Guarda tu trabajo", "Haz clic aquí para guardar tu rueda en un archivo, abrirla otra vez más tarde o empezar una nueva. Además, tu rueda se guarda en este navegador."], ["Idioma", "Haz clic en la bandera para elegir tu idioma."], ["¡Y ya está!", "Haz clic en Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]]
+  },
+  fr: {
+    "appName": "Roue des objectifs",
+    "langMenuTitle": "Langue",
+    "langBtnLabel": "Choisir une langue",
+    "getStarted": "✓ Démarrer",
+    "showExample": "Voir l’exemple",
+    "exampleShort": "Exemple",
+    "outputFormat": "Format de sortie",
+    "desktop": "Ordinateur",
+    "phone": "Téléphone",
+    "colours": "Couleurs",
+    "colour": "Couleur",
+    "bw": "Noir et blanc",
+    "export": "Exporter ▾",
+    "dlDesktop": "Fond d’écran ordinateur",
+    "dlPhone": "Fond d’écran téléphone",
+    "dlCollageDesktop": "Collage IA, ordinateur",
+    "dlCollagePhone": "Collage IA, téléphone",
+    "ariaResDesktop": "Choisir la taille du fond d’écran ordinateur",
+    "ariaResPhone": "Choisir la taille du fond d’écran téléphone",
+    "ariaResCollageDesktop": "Choisir la taille du collage ordinateur",
+    "ariaResCollagePhone": "Choisir la taille du collage téléphone",
+    "ariaCogDesktop": "Réglages du collage ordinateur",
+    "ariaCogPhone": "Réglages du collage téléphone",
+    "collageSettings": "Réglages du collage",
+    "moreOptions": "Plus d’options",
+    "posterBackground": "Fond de l’affiche",
+    "resetBackground": "Réinitialiser le fond",
+    "restoreOne": "Restaurer 1 section supprimée",
+    "restoreMany": "Restaurer {n} sections supprimées",
+    "saveFile": "Enregistrer dans un fichier",
+    "openFile": "Ouvrir un fichier enregistré",
+    "startOver": "Recommencer avec une roue vierge",
+    "view": "Voir",
+    "fillIn": "Remplir",
+    "wholePoster": "Affiche entière",
+    "ariaFocus": "Gros plan sur le domaine de vie actuel",
+    "prevAreaAria": "Domaine de vie précédent",
+    "nextAreaAria": "Domaine de vie suivant",
+    "areaNameAria": "Nom du domaine de vie",
+    "ringAria": "Cercle",
+    "tabGoals": "Objectifs",
+    "tabSteps": "Étapes",
+    "tabFeel": "Ressentis",
+    "mNote": "Ceci est un exemple. Décoche « Exemple » en haut pour remplir le tien.",
+    "back": "Retour",
+    "next": "Suivant",
+    "seeMyPoster": "Voir mon affiche",
+    "alsoEdit": "Modifier aussi :",
+    "linkTitle": "Titre",
+    "linkSignature": "Signature",
+    "linkDate": "Date",
+    "removeSectionShort": "Supprimer la section",
+    "posterAria": "Ta roue des objectifs",
+    "bgTitle": "Changer la couleur de fond de l’affiche",
+    "bgAria": "Couleur de fond de l’affiche",
+    "bgText": "Couleur de fond",
+    "reset": "Réinitialiser",
+    "bgResetTitle": "Revenir au fond d’origine",
+    "bgAnyColour": "Choisir n’importe quelle couleur",
+    "bgAnyColourAria": "Choisir n’importe quelle couleur de fond",
+    "bgPresetAria": "Fond {name}",
+    "bgPresets": ["Lilas", "Crème", "Rose pâle", "Pêche", "Menthe", "Ciel", "Sauge", "Blanc"],
+    "editorAria": "Modifier le domaine de vie",
+    "exampleHead": "Ceci est un exemple",
+    "exampleLockedText": "Regarde autour de toi pour trouver des idées. Décoche « Voir l’exemple » en haut pour revenir à ta propre roue et écrire dedans.",
+    "close": "Fermer",
+    "fieldGoals": "Objectifs",
+    "fieldSteps": "Deux prochaines semaines",
+    "fieldFeel": "Ce que je ressentirai",
+    "outerRing": "cercle extérieur",
+    "middleRing": "cercle du milieu",
+    "innerRing": "cercle intérieur",
+    "phGoals": "Un ou plusieurs objectifs dans ce domaine",
+    "phSteps": "Les étapes que je peux faire dans les deux prochaines semaines",
+    "phFeel": "Ce que je ressens quand cet objectif est atteint",
+    "phFeelMobile": "Ce que je ressentirai quand cet objectif sera atteint",
+    "keyHint": "Appuie sur Entrée pour continuer. Maj+Entrée crée une nouvelle ligne.",
+    "previous": "Précédent",
+    "nextArea": "Domaine suivant",
+    "done": "Terminé",
+    "removeSection": "Supprimer cette section",
+    "removeSectionTitle": "Masquer cette section sur l’affiche. Elle revient si tu actualises la page.",
+    "popAria": "Modifier un détail de l’affiche",
+    "or": "ou",
+    "sigUpload": "Importer une photo de ta signature",
+    "sigUploadAgain": "Importer une autre photo de signature",
+    "sigTip": "Signe sur une feuille blanche et prends-la en photo. Le fond blanc est retiré pour toi.",
+    "sigRemove": "Supprimer la photo de signature",
+    "popTitle": "Titre",
+    "popSigned": "Signé",
+    "popDate": "Date",
+    "popNamePh": "Ton nom, ou laisse vide pour signer à la main",
+    "collageAria": "Collage IA de tes objectifs",
+    "collageTitle": "Ton collage d’objectifs",
+    "collageTitleDesktop": "Ton collage d’objectifs : ordinateur",
+    "collageTitlePhone": "Ton collage d’objectifs : téléphone",
+    "download": "Télécharger",
+    "downloadDesktop": "Télécharger le collage ordinateur",
+    "downloadPhone": "Télécharger le collage téléphone",
+    "makeNew": "En faire un nouveau",
+    "pictureStyle": "Style d’image",
+    "styleCartoon": "Dessin animé (net et coloré)",
+    "styleStorybook": "Illustration de livre d’enfant",
+    "styleAnim3d": "Film d’animation 3D",
+    "styleWatercolour": "Aquarelle",
+    "stylePhoto": "Photo réaliste",
+    "promptLabel": "Consigne pour chaque image",
+    "resetToDefault": "Rétablir par défaut",
+    "promptNote": "Une image est créée pour chaque domaine de vie, puis toutes sont réunies en un seul collage. Dans la consigne, {style} est le style d’image, {goal} l’objectif, {steps} les prochaines étapes et {feeling} le ressenti.",
+    "promptEnglishNote": "La consigne est en anglais, car le créateur d’images comprend mieux l’anglais. Tes objectifs peuvent être dans n’importe quelle langue.",
+    "showAreaNames": "Afficher les noms des domaines de vie sur le collage",
+    "makeWithSettings": "Créer le collage avec ces réglages",
+    "skipTour": "Passer la visite",
+    "finish": "Terminer",
+    "stepOf": "Étape {i} sur {n}",
+    "appVersionAria": "Version de l’application",
+    "defaultTitle": "Mes objectifs",
+    "defaultAreas": ["Développement spirituel", "Vie amoureuse", "Carrière", "Amis et famille", "Santé", "Finances", "Loisirs"],
+    "legend": [["OBJECTIFS", "Un ou plusieurs objectifs dans ce domaine"], ["ÉTAPES", "Les étapes que je peux faire dans les 2 prochaines semaines"], ["RESSENTIS", "Ce que je ressens quand cet objectif est atteint"]],
+    "ringGoals": "objectifs",
+    "ringSteps": "étapes",
+    "ringFeel": "ressenti",
+    "nameThisArea": "Nomme ce domaine",
+    "signed": "Signé",
+    "yourName": "Ton nom",
+    "dateLabel": "Date",
+    "resHdLaptop": "Portable HD",
+    "resUltrawide": "Ultra-large",
+    "chooseSize": "Choisir une taille",
+    "customSize": "Taille personnalisée…",
+    "widthAria": "Largeur en pixels",
+    "heightAria": "Hauteur en pixels",
+    "use": "Utiliser",
+    "sizeRange": "Choisis une largeur et une hauteur entre 320 et 8000 pixels",
+    "wallpaperSizeSet": "Taille du fond d’écran : {size}",
+    "collageSizeSet": "Taille du collage : {size}",
+    "fitsWell": "Tient sans problème",
+    "tooLong": "Trop long, essaie de raccourcir",
+    "verySmall": "Très petit, pense à raccourcir",
+    "gettingSmall": "Ça devient petit",
+    "toastExampleEdit": "Ceci est un exemple. Décoche « Voir l’exemple » pour modifier ta propre roue.",
+    "toastExampleEditMobile": "Ceci est un exemple. Décoche « Exemple » pour modifier ta propre roue.",
+    "toastExampleChange": "Ceci est un exemple. Décoche « Voir l’exemple » pour changer ta propre roue.",
+    "toastHerePoster": "Voici ton affiche. Touche Exporter pour l’enregistrer.",
+    "toastSigAdded": "Signature ajoutée",
+    "toastSigBad": "Impossible d’utiliser cette image. Essaie une photo nette de ta signature sur papier blanc.",
+    "toastSigRemoved": "Photo de signature supprimée",
+    "toastBgReset": "Fond réinitialisé",
+    "toastMinSections": "La roue a besoin d’au moins {n} sections",
+    "toastRemoved": "Section « {name} » supprimée. Actualise la page, ou utilise ⋯ → Restaurer, pour la faire revenir.",
+    "sectionFallback": "Section",
+    "toastAllBack": "Toutes les sections sont revenues",
+    "toastExportedDesktop": "Fond d’écran ordinateur exporté",
+    "toastExportedPhone": "Fond d’écran téléphone exporté",
+    "toastSaved": "Enregistré dans un fichier",
+    "toastOpened": "Ta roue enregistrée est ouverte",
+    "toastBadFile": "Ce fichier n’est pas une roue des objectifs enregistrée",
+    "confirmReset": "Tout effacer et commencer une roue vierge ? Enregistre d’abord dans un fichier si tu veux garder celle-ci.",
+    "toastAreaBack": "Ton domaine de vie manquant est revenu",
+    "toastLang": "Langue : {name}",
+    "painting": "Création…",
+    "pictureUnavailable": "Image indisponible",
+    "statusNoGoals": "Écris d’abord au moins un objectif sur la roue, puis réessaie.",
+    "statusPainting": "Création de l’image {i} sur {n}…",
+    "statusNoService": "Le service d’images n’a pas répondu. Réessaie dans quelques minutes.",
+    "statusFailedOne": "1 image n’a pas pu être créée. Clique sur « En faire un nouveau » pour réessayer.",
+    "statusFailedMany": "{n} images n’ont pas pu être créées. Clique sur « En faire un nouveau » pour réessayer.",
+    "statusReady": "Ton collage est prêt.",
+    "statusAdjust": "Modifie les réglages ci-dessous, puis clique sur « Créer le collage avec ces réglages ».",
+    "toastPromptReset": "Consigne réinitialisée",
+    "toastCollageBlocked": "Ton navigateur a bloqué l’enregistrement de ce collage. Fais un clic droit dessus et choisis « Enregistrer l’image sous ».",
+    "toastCollageNotSaved": "Le collage n’a pas pu être enregistré.",
+    "toastCollageDownloaded": "Ton collage est téléchargé",
+    "fileWheel": "roue-des-objectifs",
+    "fileCollage": "collage-objectifs",
+    "fileDesktop": "ordinateur",
+    "filePhone": "telephone",
+    "fileMyGoals": "mes-objectifs",
+    "exampleTitle": "Les objectifs de Sam",
+    "exampleAreas": [["Développement spirituel", "Méditer chaque matin\nPasser un week-end en retraite", "Rester au calme 10 minutes après le réveil", "Calme et en paix"], ["Vie amoureuse", "Plus de moments à deux, sans téléphone", "Prévoir une soirée en amoureux chaque semaine", "Amour et complicité"], ["Carrière", "Créer ma propre entreprise créative", "Esquisser mon idée d’entreprise et en parler à 3 personnes", "Fierté et liberté"], ["Amis et famille", "Voir ma famille chaque mois et appeler mes amis plus souvent", "Appeler maman dimanche", "Proche des miens"], ["Santé", "Courir un 10 km et dormir 8 heures par nuit", "Aller courir deux fois par semaine", "Force et énergie"], ["Finances", "Économiser pour un voyage au Japon", "Mettre en place un virement d’épargne mensuel", "En sécurité et enthousiaste"], ["Loisirs", "Apprendre à jouer de la guitare", "M’entraîner 15 minutes chaque jour", "Joie"]],
+    "mobileTour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Ta roue, de près", "Ici, tu vois la partie de ta vie sur laquelle tu travailles. Glisse vers la gauche ou la droite pour faire tourner la roue, ou touche un cercle pour y aller directement."], ["Quelle partie de ta vie", "C’est la part que tu es en train de remplir. Touche le nom pour le changer, et utilise les flèches ‹ et › pour te déplacer sur la roue."], ["OBJECTIFS, ÉTAPES, RESSENTIS", "Chaque part a trois cercles. Le bleu, c’est pour tes objectifs, l’orange pour les petites étapes des deux prochaines semaines, et le rose pour ce que tu ressentiras quand ton objectif se réalisera. Touche-en un pour écrire dedans."], ["Écris ici", "Écris dans cette case. Tes mots apparaissent tout de suite sur la roue, en suivant sa courbe."], ["Suivant et Retour", "Touche Suivant pour passer au cercle suivant, puis à la partie suivante de ta vie. Retour te fait revenir d’une étape."], ["Titre, signature et date", "Touche-les pour changer le titre, signer ton nom (ou ajouter une photo de ta vraie signature) et choisir la date."], ["Voir toute l’affiche", "Touche « Affiche entière » pour tout voir d’un coup. Là, touche n’importe quelle part pour y revenir et la remplir."], ["Exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Exporter", "Quand tout te plaît, touche Exporter pour enregistrer ta roue en fond d’écran de téléphone ou d’ordinateur, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Plus d’options", "Touche ici pour choisir une affiche pour téléphone ou ordinateur, en couleur ou en noir et blanc, et pour enregistrer ta roue dans un fichier ou en commencer une nouvelle."], ["Langue", "Touche le drapeau pour choisir ta langue."], ["C’est tout !", "Touche Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]],
+    "tour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Tes OBJECTIFS", "Le grand cercle extérieur, c’est pour tes objectifs. Clique dessus, puis écris ce que tu aimerais avoir dans cette partie de ta vie."], ["Tes ÉTAPES", "Le cercle du milieu, c’est pour les petites étapes que tu peux faire dans les deux prochaines semaines pour te rapprocher de ton objectif."], ["Tes RESSENTIS", "Le cercle intérieur, à côté du cœur, c’est pour ce que tu ressentiras quand ton objectif se réalisera. De la joie ? De la liberté ? De la fierté ?"], ["Domaines de vie", "Chaque part est une partie de ta vie. Clique sur le nom pour lui donner le nom que tu veux."], ["Écrire dans une part", "Clique sur une part et écris dans la case à droite. Appuie sur Entrée pour passer au cercle suivant, puis encore sur Entrée pour passer à la partie suivante de ta vie."], ["Le titre", "Clique sur le titre pour le changer."], ["Signe ton nom", "Clique ici pour signer. Tu peux écrire ton nom ou importer une photo de ta vraie signature."], ["La date", "Clique sur la date pour la changer."], ["Format de sortie", "Choisis Ordinateur pour ton ordinateur, ou Téléphone pour faire une image en hauteur pour ton téléphone."], ["Couleur ou noir et blanc", "Choisis une roue en couleur, ou en noir et blanc comme une fiche imprimée."], ["Couleur de fond", "Clique ici pour choisir n’importe quelle couleur de fond pour ton affiche. Le texte change de couleur tout seul pour rester facile à lire, et Réinitialiser te ramène à la couleur d’origine."], ["Voir l’exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Exporter", "Quand tout te plaît, clique sur Exporter. Enregistre ta roue en fond d’écran pour ton ordinateur ou ton téléphone, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Enregistre ton travail", "Clique ici pour enregistrer ta roue dans un fichier, la rouvrir plus tard ou en commencer une nouvelle. Ta roue est aussi gardée dans ce navigateur pour toi."], ["Langue", "Clique sur le drapeau pour choisir ta langue."], ["C’est tout !", "Clique sur Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]]
+  },
+  pt: {
+    "appName": "Roda de objetivos",
+    "langMenuTitle": "Idioma",
+    "langBtnLabel": "Escolhe um idioma",
+    "getStarted": "✓ Começar",
+    "showExample": "Mostrar exemplo",
+    "exampleShort": "Exemplo",
+    "outputFormat": "Formato",
+    "desktop": "Computador",
+    "phone": "Telemóvel",
+    "colours": "Cores",
+    "colour": "Cor",
+    "bw": "Preto e branco",
+    "export": "Exportar ▾",
+    "dlDesktop": "Fundo de ecrã para computador",
+    "dlPhone": "Fundo de ecrã para telemóvel",
+    "dlCollageDesktop": "Colagem com IA, computador",
+    "dlCollagePhone": "Colagem com IA, telemóvel",
+    "ariaResDesktop": "Escolher o tamanho do fundo de ecrã para computador",
+    "ariaResPhone": "Escolher o tamanho do fundo de ecrã para telemóvel",
+    "ariaResCollageDesktop": "Escolher o tamanho da colagem para computador",
+    "ariaResCollagePhone": "Escolher o tamanho da colagem para telemóvel",
+    "ariaCogDesktop": "Definições da colagem para computador",
+    "ariaCogPhone": "Definições da colagem para telemóvel",
+    "collageSettings": "Definições da colagem",
+    "moreOptions": "Mais opções",
+    "posterBackground": "Fundo do cartaz",
+    "resetBackground": "Repor fundo",
+    "restoreOne": "Repor 1 secção removida",
+    "restoreMany": "Repor {n} secções removidas",
+    "saveFile": "Guardar em ficheiro",
+    "openFile": "Abrir um ficheiro guardado",
+    "startOver": "Recomeçar com uma roda em branco",
+    "view": "Ver",
+    "fillIn": "Preencher",
+    "wholePoster": "Cartaz completo",
+    "ariaFocus": "Vista de perto da área da vida atual",
+    "prevAreaAria": "Área da vida anterior",
+    "nextAreaAria": "Área da vida seguinte",
+    "areaNameAria": "Nome da área da vida",
+    "ringAria": "Anel",
+    "tabGoals": "Objetivos",
+    "tabSteps": "Passos",
+    "tabFeel": "Sentimentos",
+    "mNote": "Isto é um exemplo. Desmarca “Exemplo” em cima para preencheres a tua própria roda.",
+    "back": "Voltar",
+    "next": "Seguinte",
+    "seeMyPoster": "Ver o meu cartaz",
+    "alsoEdit": "Editar também:",
+    "linkTitle": "Título",
+    "linkSignature": "Assinatura",
+    "linkDate": "Data",
+    "removeSectionShort": "Remover secção",
+    "posterAria": "A tua roda de objetivos",
+    "bgTitle": "Mudar a cor de fundo do cartaz",
+    "bgAria": "Cor de fundo do cartaz",
+    "bgText": "Cor de fundo",
+    "reset": "Repor",
+    "bgResetTitle": "Voltar ao fundo original",
+    "bgAnyColour": "Escolher qualquer cor",
+    "bgAnyColourAria": "Escolher qualquer cor de fundo",
+    "bgPresetAria": "Fundo {name}",
+    "bgPresets": ["Lilás", "Creme", "Rosa-claro", "Pêssego", "Menta", "Azul-céu", "Verde-salva", "Branco"],
+    "editorAria": "Editar área da vida",
+    "exampleHead": "Isto é um exemplo",
+    "exampleLockedText": "Espreita para teres ideias. Desmarca “Mostrar exemplo” em cima para voltares à tua roda e escreveres nela.",
+    "close": "Fechar",
+    "fieldGoals": "Objetivos",
+    "fieldSteps": "Próximas duas semanas",
+    "fieldFeel": "Como me vou sentir",
+    "outerRing": "anel exterior",
+    "middleRing": "anel do meio",
+    "innerRing": "anel interior",
+    "phGoals": "Um ou mais objetivos nesta área",
+    "phSteps": "Passos que posso dar nas próximas duas semanas",
+    "phFeel": "Como me sinto com este objetivo alcançado",
+    "phFeelMobile": "Como me vou sentir com este objetivo alcançado",
+    "keyHint": "Prime Enter para avançar. Shift+Enter começa uma nova linha.",
+    "previous": "Anterior",
+    "nextArea": "Área seguinte",
+    "done": "Concluído",
+    "removeSection": "Remover esta secção",
+    "removeSectionTitle": "Esconde esta secção do cartaz. Ao atualizar a página, ela volta.",
+    "popAria": "Editar detalhe do cartaz",
+    "or": "ou",
+    "sigUpload": "Carregar uma imagem da tua assinatura",
+    "sigUploadAgain": "Carregar outra imagem da assinatura",
+    "sigTip": "Assina numa folha branca e tira uma fotografia. O fundo branco é removido automaticamente.",
+    "sigRemove": "Remover imagem da assinatura",
+    "popTitle": "Título",
+    "popSigned": "Assinado",
+    "popDate": "Data",
+    "popNamePh": "O teu nome, ou deixa em branco para assinares à mão",
+    "collageAria": "Colagem de objetivos com IA",
+    "collageTitle": "A tua colagem de objetivos",
+    "collageTitleDesktop": "A tua colagem de objetivos: computador",
+    "collageTitlePhone": "A tua colagem de objetivos: telemóvel",
+    "download": "Transferir",
+    "downloadDesktop": "Transferir colagem para computador",
+    "downloadPhone": "Transferir colagem para telemóvel",
+    "makeNew": "Criar uma nova",
+    "pictureStyle": "Estilo das imagens",
+    "styleCartoon": "Desenho animado (nítido e colorido)",
+    "styleStorybook": "Ilustração de livro de histórias",
+    "styleAnim3d": "Filme de animação 3D",
+    "styleWatercolour": "Aguarela",
+    "stylePhoto": "Fotografia realista",
+    "promptLabel": "Instrução para cada imagem",
+    "resetToDefault": "Repor o original",
+    "promptNote": "É criada uma imagem para cada área da vida e depois todas são juntas numa só colagem. Na instrução, {style} é o estilo da imagem, {goal} o objetivo, {steps} os próximos passos e {feeling} o sentimento.",
+    "promptEnglishNote": "A instrução está em inglês porque o criador de imagens entende melhor o inglês. Os teus objetivos podem estar em qualquer língua.",
+    "showAreaNames": "Mostrar os nomes das áreas da vida na colagem",
+    "makeWithSettings": "Criar colagem com estas definições",
+    "skipTour": "Saltar visita",
+    "finish": "Terminar",
+    "stepOf": "Passo {i} de {n}",
+    "appVersionAria": "Versão da aplicação",
+    "defaultTitle": "Os meus objetivos",
+    "defaultAreas": ["Desenvolvimento espiritual", "Relação amorosa", "Carreira", "Família e amigos", "Saúde", "Finanças", "Passatempos"],
+    "legend": [["OBJETIVOS", "Um ou mais objetivos nesta área"], ["PASSOS", "Passos que posso dar nas próximas 2 semanas"], ["SENTIMENTOS", "Como me sinto com este objetivo alcançado"]],
+    "ringGoals": "objetivos",
+    "ringSteps": "próximos passos",
+    "ringFeel": "sentimento",
+    "nameThisArea": "Dá um nome a esta área",
+    "signed": "Assinado",
+    "yourName": "O teu nome",
+    "dateLabel": "Data",
+    "resHdLaptop": "Portátil HD",
+    "resUltrawide": "Ultrapanorâmico",
+    "chooseSize": "Escolhe um tamanho",
+    "customSize": "Tamanho personalizado…",
+    "widthAria": "Largura em píxeis",
+    "heightAria": "Altura em píxeis",
+    "use": "Usar",
+    "sizeRange": "Usa uma largura e uma altura entre 320 e 8000 píxeis",
+    "wallpaperSizeSet": "Tamanho do fundo de ecrã definido para {size}",
+    "collageSizeSet": "Tamanho da colagem definido para {size}",
+    "fitsWell": "Cabe à vontade",
+    "tooLong": "Demasiado longo para caber, experimenta encurtar",
+    "verySmall": "Muito pequeno, pensa em encurtar",
+    "gettingSmall": "Está a ficar pequeno",
+    "toastExampleEdit": "Isto é um exemplo. Desmarca “Mostrar exemplo” para editares a tua roda.",
+    "toastExampleEditMobile": "Isto é um exemplo. Desmarca “Exemplo” para editares a tua roda.",
+    "toastExampleChange": "Isto é um exemplo. Desmarca “Mostrar exemplo” para alterares a tua roda.",
+    "toastHerePoster": "Aqui está o teu cartaz. Toca em Exportar para o guardares.",
+    "toastSigAdded": "Assinatura adicionada",
+    "toastSigBad": "Não foi possível usar essa imagem. Experimenta uma fotografia nítida da tua assinatura numa folha branca.",
+    "toastSigRemoved": "Imagem da assinatura removida",
+    "toastBgReset": "Fundo reposto",
+    "toastMinSections": "A roda precisa de pelo menos {n} secções",
+    "toastRemoved": "Secção “{name}” removida. Atualiza a página, ou usa ⋯ → Repor, para a recuperares.",
+    "sectionFallback": "Secção",
+    "toastAllBack": "Todas as secções voltaram",
+    "toastExportedDesktop": "Fundo de ecrã para computador exportado",
+    "toastExportedPhone": "Fundo de ecrã para telemóvel exportado",
+    "toastSaved": "Guardado em ficheiro",
+    "toastOpened": "A tua roda guardada foi aberta",
+    "toastBadFile": "Esse ficheiro não é uma roda de objetivos guardada",
+    "confirmReset": "Apagar tudo e começar uma roda em branco? Guarda primeiro em ficheiro se quiseres manter esta.",
+    "toastAreaBack": "A área da vida que faltava voltou",
+    "toastLang": "Idioma: {name}",
+    "painting": "A pintar…",
+    "pictureUnavailable": "Imagem indisponível",
+    "statusNoGoals": "Escreve primeiro pelo menos um objetivo na roda e depois tenta outra vez.",
+    "statusPainting": "A pintar a imagem {i} de {n}…",
+    "statusNoService": "O serviço de imagens não respondeu. Tenta outra vez daqui a alguns minutos.",
+    "statusFailedOne": "Não foi possível criar 1 imagem. Clica em “Criar uma nova” para tentares outra vez.",
+    "statusFailedMany": "Não foi possível criar {n} imagens. Clica em “Criar uma nova” para tentares outra vez.",
+    "statusReady": "A tua colagem está pronta.",
+    "statusAdjust": "Ajusta as definições abaixo e depois clica em “Criar colagem com estas definições”.",
+    "toastPromptReset": "Instrução reposta",
+    "toastCollageBlocked": "O teu navegador bloqueou a gravação desta colagem. Clica nela com o botão direito e escolhe “Guardar imagem como”.",
+    "toastCollageNotSaved": "Não foi possível guardar a colagem.",
+    "toastCollageDownloaded": "A tua colagem foi transferida",
+    "fileWheel": "roda-de-objetivos",
+    "fileCollage": "colagem-de-objetivos",
+    "fileDesktop": "computador",
+    "filePhone": "telemovel",
+    "fileMyGoals": "os-meus-objetivos",
+    "exampleTitle": "Os objetivos de Sam",
+    "exampleAreas": [["Desenvolvimento espiritual", "Meditar todas as manhãs\nPassar um fim de semana num retiro", "Ficar em silêncio 10 minutos ao acordar", "Calma e equilíbrio"], ["Relação amorosa", "Mais tempo de qualidade a dois, sem telemóveis", "Marcar uma noite a dois todas as semanas", "Amor e proximidade"], ["Carreira", "Criar o meu próprio negócio criativo", "Esboçar a minha ideia de negócio e falar sobre ela com 3 pessoas", "Orgulho e liberdade"], ["Família e amigos", "Ver a família todos os meses e ligar mais vezes aos amigos", "Ligar à mãe no domingo", "Ligação aos outros"], ["Saúde", "Correr 10k e dormir 8 horas por noite", "Ir correr duas vezes por semana", "Força e muita energia"], ["Finanças", "Poupar para uma viagem pelo Japão", "Criar uma transferência mensal para a poupança", "Segurança e entusiasmo"], ["Passatempos", "Aprender a tocar guitarra", "Praticar 15 minutos todos os dias", "Alegria"]],
+    "mobileTour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["A tua roda, de perto", "Aqui vês a parte da tua vida em que estás a trabalhar. Desliza para a esquerda ou para a direita para rodar a roda, ou toca num anel para ires logo para ele."], ["Que parte da tua vida", "Esta é a fatia que estás a preencher. Toca no nome para o mudares e usa as setas ‹ e › para andares pela roda."], ["OBJETIVOS, PASSOS, SENTIMENTOS", "Cada fatia tem três anéis. O azul é para os teus objetivos, o laranja para pequenos passos nas próximas duas semanas e o cor-de-rosa para como te vais sentir quando o teu objetivo se realizar. Toca num deles para escreveres."], ["Escreve aqui", "Escreve nesta caixa. As tuas palavras aparecem logo na roda, curvadas para caberem."], ["Seguinte e Voltar", "Toca em Seguinte para ires para o anel seguinte e depois para a parte seguinte da tua vida. Voltar leva-te um passo atrás."], ["Título, assinatura e data", "Toca aqui para mudares o título, assinares o teu nome (ou juntares uma fotografia da tua assinatura verdadeira) e escolheres a data."], ["Vê o cartaz todo", "Toca em “Cartaz completo” para veres tudo de uma vez. Lá, toca em qualquer fatia para voltares a ela e a preencheres."], ["Exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Exportar", "Quando estiveres contente, toca em Exportar para guardares a tua roda como fundo de ecrã do telemóvel ou do computador, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Mais opções", "Toca aqui para escolheres um cartaz para telemóvel ou computador, a cores ou a preto e branco, e para guardares a tua roda num ficheiro ou começares uma nova."], ["Idioma", "Toca na bandeira para escolheres o teu idioma."], ["Já está!", "Toca em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]],
+    "tour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["Os teus OBJETIVOS", "O anel grande de fora é para os teus objetivos. Clica nele e escreve o que adorarias ter nesta parte da tua vida."], ["Os teus PASSOS", "O anel do meio é para pequenos passos que podes dar nas próximas duas semanas para ficares mais perto do teu objetivo."], ["Os teus SENTIMENTOS", "O anel de dentro, ao lado do coração, é para como te vais sentir quando o teu objetivo se realizar. Feliz? Livre? Com orgulho?"], ["Áreas da vida", "Cada fatia é uma parte da tua vida. Clica no nome para lhe dares o nome que quiseres."], ["Escrever numa fatia", "Clica em qualquer fatia e escreve na caixa à direita. Prime Enter para saltares para o anel seguinte, e Enter outra vez para passares à parte seguinte da tua vida."], ["O título", "Clica no título para o mudares."], ["Assina o teu nome", "Clica aqui para assinares. Podes escrever o teu nome ou carregar uma fotografia da tua assinatura verdadeira."], ["A data", "Clica na data para a mudares."], ["Formato", "Escolhe Computador para o teu computador, ou Telemóvel para fazeres uma imagem alta para o teu telemóvel."], ["Cores ou preto e branco", "Escolhe uma roda colorida, ou a preto e branco como uma ficha impressa."], ["Cor de fundo", "Clica aqui para escolheres qualquer cor de fundo para o teu cartaz. O texto muda de cor sozinho para continuar fácil de ler, e Repor leva-te de volta ao original."], ["Mostrar exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Exportar", "Quando estiveres contente, clica em Exportar. Guarda a tua roda como fundo de ecrã do computador ou do telemóvel, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Guarda o teu trabalho", "Clica aqui para guardares a tua roda num ficheiro, voltares a abri-la mais tarde ou começares uma nova. A tua roda também fica guardada neste navegador."], ["Idioma", "Clica na bandeira para escolheres o teu idioma."], ["Já está!", "Clica em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]]
+  },
+  el: {
+    "appName": "Τροχός στόχων",
+    "langMenuTitle": "Γλώσσα",
+    "langBtnLabel": "Διάλεξε γλώσσα",
+    "getStarted": "✓ Ξεκίνα",
+    "showExample": "Δείξε παράδειγμα",
+    "exampleShort": "Παράδειγμα",
+    "outputFormat": "Μορφή",
+    "desktop": "Υπολογιστής",
+    "phone": "Κινητό",
+    "colours": "Χρώματα",
+    "colour": "Έγχρωμο",
+    "bw": "Ασπρόμαυρο",
+    "export": "Εξαγωγή ▾",
+    "dlDesktop": "Φόντο υπολογιστή",
+    "dlPhone": "Φόντο κινητού",
+    "dlCollageDesktop": "Κολάζ AI, υπολογιστής",
+    "dlCollagePhone": "Κολάζ AI, κινητό",
+    "ariaResDesktop": "Διάλεξε μέγεθος για το φόντο υπολογιστή",
+    "ariaResPhone": "Διάλεξε μέγεθος για το φόντο κινητού",
+    "ariaResCollageDesktop": "Διάλεξε μέγεθος για το κολάζ υπολογιστή",
+    "ariaResCollagePhone": "Διάλεξε μέγεθος για το κολάζ κινητού",
+    "ariaCogDesktop": "Ρυθμίσεις κολάζ υπολογιστή",
+    "ariaCogPhone": "Ρυθμίσεις κολάζ κινητού",
+    "collageSettings": "Ρυθμίσεις κολάζ",
+    "moreOptions": "Περισσότερες επιλογές",
+    "posterBackground": "Φόντο αφίσας",
+    "resetBackground": "Επαναφορά φόντου",
+    "restoreOne": "Επαναφορά 1 ενότητας που αφαιρέθηκε",
+    "restoreMany": "Επαναφορά {n} ενοτήτων που αφαιρέθηκαν",
+    "saveFile": "Αποθήκευση σε αρχείο",
+    "openFile": "Άνοιγμα αποθηκευμένου αρχείου",
+    "startOver": "Ξεκίνα από την αρχή με κενό τροχό",
+    "view": "Προβολή",
+    "fillIn": "Συμπλήρωση",
+    "wholePoster": "Όλη η αφίσα",
+    "ariaFocus": "Κοντινή εικόνα του τομέα ζωής που επεξεργάζεσαι",
+    "prevAreaAria": "Προηγούμενος τομέας ζωής",
+    "nextAreaAria": "Επόμενος τομέας ζωής",
+    "areaNameAria": "Όνομα τομέα ζωής",
+    "ringAria": "Κύκλος",
+    "tabGoals": "Στόχοι",
+    "tabSteps": "Βήματα",
+    "tabFeel": "Συναισθήματα",
+    "mNote": "Αυτό είναι ένα παράδειγμα. Βγάλε το τικ από το «Παράδειγμα» επάνω για να συμπληρώσεις τον δικό σου.",
+    "back": "Πίσω",
+    "next": "Επόμενο",
+    "seeMyPoster": "Δες την αφίσα μου",
+    "alsoEdit": "Άλλαξε επίσης:",
+    "linkTitle": "Τίτλος",
+    "linkSignature": "Υπογραφή",
+    "linkDate": "Ημερομηνία",
+    "removeSectionShort": "Αφαίρεση ενότητας",
+    "posterAria": "Ο τροχός στόχων σου",
+    "bgTitle": "Άλλαξε το χρώμα φόντου της αφίσας",
+    "bgAria": "Χρώμα φόντου αφίσας",
+    "bgText": "Χρώμα φόντου",
+    "reset": "Επαναφορά",
+    "bgResetTitle": "Γύρνα στο αρχικό φόντο",
+    "bgAnyColour": "Διάλεξε όποιο χρώμα θέλεις",
+    "bgAnyColourAria": "Διάλεξε όποιο χρώμα φόντου θέλεις",
+    "bgPresetAria": "Φόντο {name}",
+    "bgPresets": ["Λιλά", "Κρεμ", "Πούδρα", "Ροδακινί", "Μέντα", "Γαλάζιο", "Φασκόμηλο", "Λευκό"],
+    "editorAria": "Επεξεργασία τομέα ζωής",
+    "exampleHead": "Αυτό είναι ένα παράδειγμα",
+    "exampleLockedText": "Ρίξε μια ματιά για ιδέες. Βγάλε το τικ από το «Δείξε παράδειγμα» επάνω για να γυρίσεις στον δικό σου τροχό και να γράψεις σε αυτόν.",
+    "close": "Κλείσιμο",
+    "fieldGoals": "Στόχοι",
+    "fieldSteps": "Τις επόμενες δύο εβδομάδες",
+    "fieldFeel": "Πώς θα νιώθω",
+    "outerRing": "εξωτερικός κύκλος",
+    "middleRing": "μεσαίος κύκλος",
+    "innerRing": "εσωτερικός κύκλος",
+    "phGoals": "Ένας ή περισσότεροι στόχοι σε αυτόν τον τομέα",
+    "phSteps": "Βήματα που μπορώ να κάνω τις επόμενες δύο εβδομάδες",
+    "phFeel": "Πώς νιώθω έχοντας πετύχει αυτόν τον στόχο",
+    "phFeelMobile": "Πώς θα νιώθω όταν πετύχω αυτόν τον στόχο",
+    "keyHint": "Πάτα Enter για να προχωρήσεις. Με Shift+Enter αλλάζεις γραμμή.",
+    "previous": "Προηγούμενο",
+    "nextArea": "Επόμενος τομέας",
+    "done": "Τέλος",
+    "removeSection": "Αφαίρεσε αυτή την ενότητα",
+    "removeSectionTitle": "Κρύψε αυτή την ενότητα από την αφίσα. Αν ανανεώσεις τη σελίδα, θα ξαναεμφανιστεί.",
+    "popAria": "Επεξεργασία στοιχείου αφίσας",
+    "or": "ή",
+    "sigUpload": "Ανέβασε μια φωτογραφία της υπογραφής σου",
+    "sigUploadAgain": "Ανέβασε άλλη φωτογραφία υπογραφής",
+    "sigTip": "Υπόγραψε σε λευκό χαρτί και βγάλε μια φωτογραφία. Το λευκό φόντο αφαιρείται αυτόματα.",
+    "sigRemove": "Αφαίρεση φωτογραφίας υπογραφής",
+    "popTitle": "Τίτλος",
+    "popSigned": "Υπογραφή",
+    "popDate": "Ημερομηνία",
+    "popNamePh": "Το όνομά σου, ή άφησέ το κενό για να υπογράψεις με το χέρι",
+    "collageAria": "Κολάζ στόχων με AI",
+    "collageTitle": "Το κολάζ των στόχων σου",
+    "collageTitleDesktop": "Το κολάζ των στόχων σου: υπολογιστής",
+    "collageTitlePhone": "Το κολάζ των στόχων σου: κινητό",
+    "download": "Λήψη",
+    "downloadDesktop": "Λήψη κολάζ υπολογιστή",
+    "downloadPhone": "Λήψη κολάζ κινητού",
+    "makeNew": "Φτιάξε νέο",
+    "pictureStyle": "Στυλ εικόνας",
+    "styleCartoon": "Κινούμενα σχέδια (καθαρά και πολύχρωμα)",
+    "styleStorybook": "Εικονογράφηση παραμυθιού",
+    "styleAnim3d": "Τρισδιάστατη ταινία κινουμένων σχεδίων",
+    "styleWatercolour": "Ακουαρέλα",
+    "stylePhoto": "Ρεαλιστική φωτογραφία",
+    "promptLabel": "Οδηγία για κάθε εικόνα",
+    "resetToDefault": "Επαναφορά στην αρχική",
+    "promptNote": "Για κάθε τομέα ζωής φτιάχνεται μία εικόνα και μετά όλες ενώνονται σε ένα κολάζ. Στην οδηγία, το {style} είναι το στυλ της εικόνας, το {goal} ο στόχος, το {steps} τα επόμενα βήματα και το {feeling} το συναίσθημα.",
+    "promptEnglishNote": "Η οδηγία είναι στα αγγλικά, γιατί το εργαλείο που φτιάχνει τις εικόνες καταλαβαίνει καλύτερα τα αγγλικά. Οι στόχοι σου μπορούν να είναι σε οποιαδήποτε γλώσσα.",
+    "showAreaNames": "Δείξε τα ονόματα των τομέων ζωής στο κολάζ",
+    "makeWithSettings": "Φτιάξε κολάζ με αυτές τις ρυθμίσεις",
+    "skipTour": "Παράλειψη ξενάγησης",
+    "finish": "Τέλος",
+    "stepOf": "Βήμα {i} από {n}",
+    "appVersionAria": "Έκδοση εφαρμογής",
+    "defaultTitle": "Οι στόχοι μου",
+    "defaultAreas": ["Πνευματική ανάπτυξη", "Σχέση ζευγαριού", "Καριέρα", "Φίλοι & οικογένεια", "Υγεία", "Οικονομικά", "Χόμπι"],
+    "legend": [["ΣΤΟΧΟΙ", "Ένας ή περισσότεροι στόχοι σε αυτόν τον τομέα"], ["ΒΗΜΑΤΑ", "Βήματα που μπορώ να κάνω τις επόμενες 2 εβδομάδες"], ["ΣΥΝΑΙΣΘΗΜΑΤΑ", "Πώς νιώθω έχοντας πετύχει αυτόν τον στόχο"]],
+    "ringGoals": "στόχοι",
+    "ringSteps": "επόμενα βήματα",
+    "ringFeel": "συναίσθημα",
+    "nameThisArea": "Δώσε όνομα σε αυτόν τον τομέα",
+    "signed": "Υπογραφή",
+    "yourName": "Το όνομά σου",
+    "dateLabel": "Ημερομηνία",
+    "resHdLaptop": "Φορητός HD",
+    "resUltrawide": "Υπερευρεία",
+    "chooseSize": "Διάλεξε μέγεθος",
+    "customSize": "Δικό σου μέγεθος…",
+    "widthAria": "Πλάτος σε pixel",
+    "heightAria": "Ύψος σε pixel",
+    "use": "Χρήση",
+    "sizeRange": "Βάλε πλάτος και ύψος από 320 έως 8000 pixel",
+    "wallpaperSizeSet": "Το μέγεθος του φόντου ορίστηκε σε {size}",
+    "collageSizeSet": "Το μέγεθος του κολάζ ορίστηκε σε {size}",
+    "fitsWell": "Χωράει άνετα",
+    "tooLong": "Είναι πολύ μεγάλο για να χωρέσει, δοκίμασε να το μικρύνεις",
+    "verySmall": "Πολύ μικρά γράμματα, σκέψου να το μικρύνεις",
+    "gettingSmall": "Τα γράμματα μικραίνουν",
+    "toastExampleEdit": "Αυτό είναι ένα παράδειγμα. Βγάλε το τικ από το «Δείξε παράδειγμα» για να επεξεργαστείς τον δικό σου τροχό.",
+    "toastExampleEditMobile": "Αυτό είναι ένα παράδειγμα. Βγάλε το τικ από το «Παράδειγμα» για να επεξεργαστείς τον δικό σου τροχό.",
+    "toastExampleChange": "Αυτό είναι ένα παράδειγμα. Βγάλε το τικ από το «Δείξε παράδειγμα» για να αλλάξεις τον δικό σου τροχό.",
+    "toastHerePoster": "Αυτή είναι η αφίσα σου. Πάτα «Εξαγωγή» για να την αποθηκεύσεις.",
+    "toastSigAdded": "Η υπογραφή προστέθηκε",
+    "toastSigBad": "Αυτή η φωτογραφία δεν μπόρεσε να χρησιμοποιηθεί. Δοκίμασε μια καθαρή φωτογραφία της υπογραφής σου σε λευκό χαρτί.",
+    "toastSigRemoved": "Η φωτογραφία υπογραφής αφαιρέθηκε",
+    "toastBgReset": "Το φόντο επανήλθε",
+    "toastMinSections": "Ο τροχός χρειάζεται τουλάχιστον {n} ενότητες",
+    "toastRemoved": "Η ενότητα «{name}» αφαιρέθηκε. Για να επιστρέψει, ανανέωσε τη σελίδα ή πάτα ⋯ → Επαναφορά.",
+    "sectionFallback": "Ενότητα",
+    "toastAllBack": "Όλες οι ενότητες επέστρεψαν",
+    "toastExportedDesktop": "Το φόντο υπολογιστή εξήχθη",
+    "toastExportedPhone": "Το φόντο κινητού εξήχθη",
+    "toastSaved": "Αποθηκεύτηκε σε αρχείο",
+    "toastOpened": "Άνοιξε ο αποθηκευμένος τροχός σου",
+    "toastBadFile": "Αυτό το αρχείο δεν είναι αποθηκευμένος τροχός στόχων",
+    "confirmReset": "Να σβηστούν όλα για να ξεκινήσεις με κενό τροχό; Αν θέλεις να κρατήσεις αυτόν, κάνε πρώτα «Αποθήκευση σε αρχείο».",
+    "toastAreaBack": "Ο τομέας ζωής που έλειπε επέστρεψε",
+    "toastLang": "Γλώσσα: {name}",
+    "painting": "Ζωγραφίζω…",
+    "pictureUnavailable": "Η εικόνα δεν είναι διαθέσιμη",
+    "statusNoGoals": "Γράψε πρώτα τουλάχιστον έναν στόχο στον τροχό και μετά δοκίμασε ξανά.",
+    "statusPainting": "Ζωγραφίζω την εικόνα {i} από {n}…",
+    "statusNoService": "Η υπηρεσία εικόνων δεν απάντησε. Δοκίμασε ξανά σε λίγα λεπτά.",
+    "statusFailedOne": "1 εικόνα δεν μπόρεσε να φτιαχτεί. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
+    "statusFailedMany": "{n} εικόνες δεν μπόρεσαν να φτιαχτούν. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
+    "statusReady": "Το κολάζ σου είναι έτοιμο.",
+    "statusAdjust": "Άλλαξε τις ρυθμίσεις παρακάτω και μετά πάτα «Φτιάξε κολάζ με αυτές τις ρυθμίσεις».",
+    "toastPromptReset": "Η οδηγία επανήλθε",
+    "toastCollageBlocked": "Ο φυλλομετρητής σου εμπόδισε την αποθήκευση αυτού του κολάζ. Κάνε δεξί κλικ πάνω του και διάλεξε «Αποθήκευση εικόνας ως».",
+    "toastCollageNotSaved": "Το κολάζ δεν μπόρεσε να αποθηκευτεί.",
+    "toastCollageDownloaded": "Το κολάζ σου κατέβηκε",
+    "fileWheel": "trochos-stochon",
+    "fileCollage": "kolaz-stochon",
+    "fileDesktop": "ypologistis",
+    "filePhone": "kinito",
+    "fileMyGoals": "oi-stochoi-mou",
+    "exampleTitle": "Οι στόχοι μου",
+    "exampleAreas": [["Πνευματική ανάπτυξη", "Να κάνω διαλογισμό κάθε πρωί\nΝα περάσω ένα Σαββατοκύριακο σε retreat", "Να κάθομαι ήσυχα 10 λεπτά μόλις ξυπνάω", "Ηρεμία και ισορροπία"], ["Σχέση ζευγαριού", "Περισσότερος ποιοτικός χρόνος μαζί, χωρίς κινητά", "Να κανονίσω μια βραδινή έξοδο για τους δυο μας κάθε εβδομάδα", "Αγάπη και εγγύτητα"], ["Καριέρα", "Να ξεκινήσω τη δική μου δημιουργική επιχείρηση", "Να σκιτσάρω την ιδέα μου και να τη συζητήσω με 3 ανθρώπους", "Περηφάνια και ελευθερία"], ["Φίλοι & οικογένεια", "Να βλέπω την οικογένεια κάθε μήνα και να παίρνω πιο συχνά τηλέφωνο τους φίλους μου", "Να πάρω τη μαμά τηλέφωνο την Κυριακή", "Σύνδεση"], ["Υγεία", "Να τρέξω 10k και να κοιμάμαι 8 ώρες κάθε βράδυ", "Να τρέχω δύο φορές την εβδομάδα", "Δύναμη και ενέργεια"], ["Οικονομικά", "Να μαζέψω χρήματα για ένα ταξίδι στην Ιαπωνία", "Να ορίσω πάγια μηνιαία μεταφορά για αποταμίευση", "Ασφάλεια και ενθουσιασμός"], ["Χόμπι", "Να μάθω κιθάρα", "Να κάνω εξάσκηση 15 λεπτά κάθε μέρα", "Χαρά"]],
+    "mobileTour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Ο τροχός σου από κοντά", "Εδώ βλέπεις το κομμάτι της ζωής σου που γράφεις τώρα. Σύρε αριστερά ή δεξιά για να γυρίσεις τον τροχό, ή πάτα έναν κύκλο για να πας κατευθείαν εκεί."], ["Ποιο κομμάτι της ζωής σου", "Αυτό είναι το κομμάτι που συμπληρώνεις. Πάτα το όνομα για να το αλλάξεις, και χρησιμοποίησε τα βελάκια ‹ και › για να κινηθείς γύρω από τον τροχό."], ["ΣΤΟΧΟΙ, ΒΗΜΑΤΑ, ΣΥΝΑΙΣΘΗΜΑΤΑ", "Κάθε κομμάτι έχει τρεις κύκλους. Ο μπλε είναι για τους στόχους σου, ο πορτοκαλί για μικρά βήματα τις επόμενες δύο εβδομάδες, και ο ροζ για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Πάτα έναν για να γράψεις μέσα."], ["Γράψε εδώ", "Γράψε σε αυτό το κουτί. Οι λέξεις σου εμφανίζονται αμέσως στον τροχό, λυγισμένες για να χωράνε."], ["Επόμενο και Πίσω", "Πάτα Επόμενο για να πας στον επόμενο κύκλο και μετά στο επόμενο κομμάτι της ζωής σου. Το Πίσω σε γυρίζει ένα βήμα πίσω."], ["Τίτλος, υπογραφή και ημερομηνία", "Πάτα εδώ για να αλλάξεις τον τίτλο, να υπογράψεις με το όνομά σου (ή να βάλεις φωτογραφία της αληθινής σου υπογραφής) και να βάλεις ημερομηνία."], ["Δες όλη την αφίσα", "Πάτα «Όλη η αφίσα» για να τα δεις όλα μαζί. Εκεί πάτα όποιο κομμάτι θέλεις για να γυρίσεις και να το συμπληρώσεις."], ["Παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, πάτα Εξαγωγή για να αποθηκεύσεις τον τροχό σου ως φόντο για το κινητό ή τον υπολογιστή, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Περισσότερες επιλογές", "Πάτα εδώ για να διαλέξεις αφίσα για κινητό ή υπολογιστή, έγχρωμη ή ασπρόμαυρη, και για να αποθηκεύσεις τον τροχό σου σε αρχείο ή να ξεκινήσεις έναν καινούργιο."], ["Γλώσσα", "Πάτα τη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Πάτα Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]],
+    "tour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Οι ΣΤΟΧΟΙ σου", "Ο μεγάλος εξωτερικός κύκλος είναι για τους στόχους σου. Κάνε κλικ πάνω του και γράψε τι θα ήθελες πολύ να έχεις σε αυτό το κομμάτι της ζωής σου."], ["Τα ΒΗΜΑΤΑ σου", "Ο μεσαίος κύκλος είναι για μικρά βήματα που μπορείς να κάνεις τις επόμενες δύο εβδομάδες για να πλησιάσεις τον στόχο σου."], ["Τα ΣΥΝΑΙΣΘΗΜΑΤΑ σου", "Ο εσωτερικός κύκλος, δίπλα στην καρδιά, είναι για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Χαρά; Ελευθερία; Περηφάνια;"], ["Τομείς ζωής", "Κάθε κομμάτι είναι ένα μέρος της ζωής σου. Κάνε κλικ στο όνομα για να το αλλάξεις σε ό,τι θέλεις."], ["Γράψε σε ένα κομμάτι", "Κάνε κλικ σε όποιο κομμάτι θέλεις και γράψε στο κουτί δεξιά. Πάτα Enter για να πας στον επόμενο κύκλο, και ξανά Enter για να πας στο επόμενο κομμάτι της ζωής σου."], ["Ο τίτλος", "Κάνε κλικ στον τίτλο για να τον αλλάξεις."], ["Υπόγραψε", "Κάνε κλικ εδώ για να υπογράψεις. Μπορείς να γράψεις το όνομά σου ή να ανεβάσεις μια φωτογραφία της αληθινής σου υπογραφής."], ["Η ημερομηνία", "Κάνε κλικ στην ημερομηνία για να την αλλάξεις."], ["Μορφή", "Διάλεξε Υπολογιστής για τον υπολογιστή σου, ή Κινητό για να φτιάξεις μια ψηλή εικόνα για το κινητό σου."], ["Έγχρωμο ή ασπρόμαυρο", "Διάλεξε έναν πολύχρωμο τροχό, ή ασπρόμαυρο σαν τυπωμένο φύλλο εργασίας."], ["Χρώμα φόντου", "Κάνε κλικ εδώ για να διαλέξεις όποιο χρώμα φόντου θέλεις για την αφίσα σου. Τα γράμματα αλλάζουν χρώμα μόνα τους για να διαβάζονται εύκολα, και η Επαναφορά σε γυρίζει στο αρχικό."], ["Δείξε παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, κάνε κλικ στην Εξαγωγή. Αποθήκευσε τον τροχό σου ως φόντο για τον υπολογιστή ή το κινητό σου, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Αποθήκευσε τη δουλειά σου", "Κάνε κλικ εδώ για να αποθηκεύσεις τον τροχό σου σε αρχείο, να τον ανοίξεις ξανά αργότερα ή να ξεκινήσεις έναν καινούργιο. Ο τροχός σου φυλάγεται επίσης σε αυτόν τον φυλλομετρητή."], ["Γλώσσα", "Κάνε κλικ στη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Κάνε κλικ στο Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]]
+  }
+};
+const LANGS = [['en','English','en-GB'],['es','Español','es-ES'],['fr','Français','fr-FR'],['pt','Português','pt-PT'],['el','Ελληνικά','el-GR']];
+const LANG_KEY = 'goal-wheel.lang';
+const FLAGS = {
+  en:'<svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" stroke="#C8102E" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#C8102E" stroke-width="6"/></svg>',
+  es:'<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg>',
+  fr:'<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+  pt:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#DA291C"/><rect width="12" height="20" fill="#046A38"/><circle cx="12" cy="10" r="4.6" fill="none" stroke="#FFE900" stroke-width="1.5"/><rect x="10.2" y="7.6" width="3.6" height="4.6" rx="1.2" fill="#fff" stroke="#DA291C" stroke-width=".9"/></svg>',
+  el:'<svg viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0,3H27M0,7H27M0,11H27M0,15H27" stroke="#fff" stroke-width="2"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M5,0V10M0,5H10" stroke="#fff" stroke-width="2"/></svg>',
+};
+function pickLang(){
+  try{ const q=new URLSearchParams(location.search).get('lang'); if(q && I18N[q]){ localStorage.setItem(LANG_KEY,q); return q; } }catch(e){}
+  try{ const s=localStorage.getItem(LANG_KEY); if(s && I18N[s]) return s; }catch(e){}
+  for(const l of (navigator.languages||[navigator.language||'en'])){ const k=String(l).slice(0,2).toLowerCase(); if(I18N[k]) return k; }
+  return 'en';
+}
+let lang = pickLang();
+function t(key, vars){
+  let v = I18N[lang][key]; if(v===undefined) v = I18N.en[key];
+  if(typeof v==='string' && vars) v = v.replace(/\{(\w+)\}/g,(m,k)=> k in vars ? vars[k] : m);
+  return v;
+}
+const locale = () => lang==='en' ? undefined : LANGS.find(l=>l[0]===lang)[2];
+const defaultAreas = () => t('defaultAreas');
 // radii as fractions of R (outer edge of the goals ring)
 const RINGS = {
-  feel:  {r0:.205, r1:.45, max:.064, ph:'feeling'},
-  steps: {r0:.45,  r1:.71, max:.056, ph:'next steps'},
-  goals: {r0:.71,  r1:1.0, max:.056, ph:'goals'},
+  feel:  {r0:.205, r1:.45, max:.064},
+  steps: {r0:.45,  r1:.71, max:.056},
+  goals: {r0:.71,  r1:1.0, max:.056},
 };
 const RING_ORDER = ['goals','steps','feel'];
-const LEGEND = [
-  ['goals','GOALS','One or more goals in this area'],
-  ['steps','STEPS','Steps I can take in the next 2 weeks'],
-  ['feel','FEELINGS','How I feel with this goal achieved'],
-];
+const legendItems = () => RING_ORDER.map((r,i)=>[r, ...t('legend')[i]]);
+const RING_PH = {goals:'ringGoals', steps:'ringSteps', feel:'ringFeel'};
 const MIN_AREAS = 3, MAX_AREAS = 10;
 const STORE_KEY = 'goal-wheel.v1';
 const F = {
-  cell:  {w:500, fam:'Figtree, "Segoe UI", system-ui, sans-serif'},
-  label: {w:400, fam:'Marcellus, "Palatino Linotype", Georgia, serif'},
-  title: {w:400, fam:'Marcellus, "Palatino Linotype", Georgia, serif'},
-  ui:    {w:600, fam:'Figtree, "Segoe UI", system-ui, sans-serif'},
-  sign:  {w:600, fam:'Caveat, "Segoe Print", cursive'},
+  cell:  {w:500, fam:'Figtree, Manrope, "Segoe UI", system-ui, sans-serif'},
+  label: {w:400, fam:'Marcellus, "GFS Didot", "Palatino Linotype", Georgia, serif'},
+  title: {w:400, fam:'Marcellus, "GFS Didot", "Palatino Linotype", Georgia, serif'},
+  ui:    {w:600, fam:'Figtree, Manrope, "Segoe UI", system-ui, sans-serif'},
+  sign:  {w:600, fam:'Caveat, "Playpen Sans", "Segoe Print", cursive'},
 };
 
 // ---------- colour helpers ----------
@@ -572,10 +1544,10 @@ const THEMES = {
 const todayISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 function blankState(){
   return {
-    v:1, title:'My Goals', name:'', sig:'', date:todayISO(), theme:'colour', preview:'desktop', paper:'a4',
+    v:1, title:t('defaultTitle'), name:'', sig:'', date:todayISO(), theme:'colour', preview:'desktop', paper:'a4',
     cStyle:'cartoon', cTpl:'', cLabels:false, cV:2, bg:'#F3F0F9',
     res:{desktop:[3840,2160], phone:[1290,2796], 'collage-desktop':[3840,2160], 'collage-phone':[1290,2796]},
-    areas: DEFAULT_AREAS.map((n,i)=>({name:n, c:i, goals:'', steps:'', feel:''}))
+    areas: defaultAreas().map((n,i)=>({name:n, c:i, goals:'', steps:'', feel:''}))
   };
 }
 function validState(s){
@@ -616,13 +1588,23 @@ let sigImg = null;           // uploaded signature picture, if any
 function loadSig(){ if(!state.sig){ sigImg=null; return; } const im=new Image(); im.onload=()=>{ if(typeof schedule==='function') schedule(); }; im.src=state.sig; sigImg=im; }
 function restoreDefaults(){
   let added=0;
-  for(let c=0;c<DEFAULT_AREAS.length;c++){
+  const names=defaultAreas();
+  for(let c=0;c<names.length;c++){
     if(state.areas.some(a=>a.c===c)) continue;
     let idx=state.areas.findIndex(a=>a.c>c); if(idx<0) idx=state.areas.length;
-    state.areas.splice(idx,0,{name:DEFAULT_AREAS[c],c,goals:'',steps:'',feel:''}); added++;
+    state.areas.splice(idx,0,{name:names[c],c,goals:'',steps:'',feel:''}); added++;
   }
   return added;
 }
+// Default title and area names follow the language; anything the person typed is left alone.
+function localiseDefaults(s, areas){
+  if(!s) return;
+  const all=Object.values(I18N);
+  if(all.some(d=>d.defaultTitle===s.title.trim())) s.title=t('defaultTitle');
+  const names=defaultAreas();
+  (areas||s.areas).forEach(a=>{ if(a.c<names.length && all.some(d=>d.defaultAreas[a.c]===a.name.trim())) a.name=names[a.c]; });
+}
+localiseDefaults(state);
 let hover = null;          // {area, ring} | {area, label:true}
 let geo = null;            // last on-screen geometry
 let fitInfo = {};          // `${i}:${ring}` -> {ratio, truncated}
@@ -816,9 +1798,10 @@ function drawWheel(ctx,cx,cy,R,T,interactive,rot=0){
       if(!txt){
         fits[i+':'+ring]=null;
         if(interactive){
-          const rr=RINGS[ring], r=(rr.r0+rr.r1)/2*R, fs=R*.042;
+          const rr=RINGS[ring], r=(rr.r0+rr.r1)/2*R, ph=t(RING_PH[ring]);
+          const fs=Math.min(R*.042, (r*span-R*.06)/Math.max(1e-6,strW(F.cell,ph,1)));
           ctx.globalAlpha=.42;
-          drawArcText(ctx,F.cell,rr.ph,fs,cx,cy,r,thC,flip,T.text(hue,ring));
+          drawArcText(ctx,F.cell,ph,fs,cx,cy,r,thC,flip,T.text(hue,ring));
           ctx.globalAlpha=1;
         }
         return;
@@ -828,7 +1811,7 @@ function drawWheel(ctx,cx,cy,R,T,interactive,rot=0){
       fit.lines.forEach(l=>drawArcText(ctx,F.cell,l.text,fit.fs,cx,cy,l.r,thC,flip,T.text(hue,ring)));
     });
     // label
-    const name=a.name.trim() || (interactive ? 'Name this area' : '');
+    const name=a.name.trim() || (interactive ? t('nameThisArea') : '');
     if(name){
       const lr = R*1.085, cap = lr*span - R*.08, track=.06;
       let fs=R*.067;
@@ -859,7 +1842,8 @@ function fmtDate(iso, plusDays=0){
   if(!iso) return '';
   const [y,m,d]=iso.split('-').map(Number); if(!y) return '';
   const dt=new Date(y,m-1,d+plusDays);
-  return dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  // pt-PT would show 10/12/2026; the pt-BR style (10 de dez. de 2026) reads the same in Portugal
+  return dt.toLocaleDateString(lang==='pt' ? 'pt-BR' : locale(),{day:'numeric',month:'short',year:'numeric'});
 }
 function wrapPlain(font, text, fs, maxW){
   const words=text.split(' '), lines=[]; let cur='';
@@ -895,12 +1879,12 @@ function legendItem(ctx,T,item,x,y,u,maxW,measureOnly){
   return blockH;
 }
 function drawLegend(ctx,T,x,y,u,maxW,rowGap){
-  let yy=y; LEGEND.forEach((it,i)=>{ yy+=legendItem(ctx,T,it,x,yy,u,maxW)+(i<LEGEND.length-1?rowGap:0); }); return yy;
+  const L=legendItems(); let yy=y; L.forEach((it,i)=>{ yy+=legendItem(ctx,T,it,x,yy,u,maxW)+(i<L.length-1?rowGap:0); }); return yy;
 }
 function drawLegendRow(ctx,T,x,y,u,totalW,colGap){
-  const cw=(totalW-colGap*(LEGEND.length-1))/LEGEND.length; let mh=0;
-  LEGEND.forEach(it=>{ mh=Math.max(mh,legendItem(null,T,it,0,0,u,cw,true)); });
-  LEGEND.forEach((it,i)=>{ const h=legendItem(null,T,it,0,0,u,cw,true); legendItem(ctx,T,it,x+i*(cw+colGap),y+(mh-h)/2,u,cw); });
+  const L=legendItems(), cw=(totalW-colGap*(L.length-1))/L.length; let mh=0;
+  L.forEach(it=>{ mh=Math.max(mh,legendItem(null,T,it,0,0,u,cw,true)); });
+  L.forEach((it,i)=>{ const h=legendItem(null,T,it,0,0,u,cw,true); legendItem(ctx,T,it,x+i*(cw+colGap),y+(mh-h)/2,u,cw); });
   return y+mh;
 }
 function drawSignBlock(ctx,T,x,y,u,w,align,interactive,rects){
@@ -909,7 +1893,7 @@ function drawSignBlock(ctx,T,x,y,u,w,align,interactive,rects){
   ctx.textBaseline='alphabetic';
   ctx.fillStyle=T.muted; ctx.font=`600 ${labFs}px ${F.ui.fam}`; ctx.textAlign=align;
   const lx = align==='left'?x:x+w;
-  ctx.fillText('Signed',lx,y+labFs);
+  ctx.fillText(t('signed'),lx,y+labFs);
   const lineY=y+labFs+nameFs*1.05;
   const nm=state.name.trim();
   ctx.font=`${F.sign.w} ${nameFs}px ${F.sign.fam}`;
@@ -918,8 +1902,12 @@ function drawSignBlock(ctx,T,x,y,u,w,align,interactive,rects){
     const k=Math.min(w/sigImg.naturalWidth, bh/sigImg.naturalHeight), iw=sigImg.naturalWidth*k, ih=sigImg.naturalHeight*k;
     ctx.drawImage(sigImg, align==='left'?x:x+w-iw, lineY-u*.12-ih, iw, ih);
   }
-  else if(nm){ ctx.fillStyle=T.ink; ctx.fillText(nm,lx,lineY-nameFs*.18); }
-  else if(interactive){ ctx.fillStyle=T.muted; ctx.globalAlpha=.5; ctx.fillText('Your name',lx,lineY-nameFs*.18); ctx.globalAlpha=1; }
+  else if(nm || interactive){
+    const txt=nm||t('yourName'), tw=ctx.measureText(txt).width;
+    if(tw>w) ctx.font=`${F.sign.w} ${nameFs*w/tw}px ${F.sign.fam}`;   // long names shrink to fit the line
+    if(nm){ ctx.fillStyle=T.ink; } else { ctx.fillStyle=T.muted; ctx.globalAlpha=.5; }
+    ctx.fillText(txt,lx,lineY-nameFs*.18); ctx.globalAlpha=1;
+  }
   ctx.strokeStyle=T.ink; ctx.globalAlpha=.35; ctx.lineWidth=Math.max(1,u*.09);
   ctx.beginPath(); ctx.moveTo(x,lineY); ctx.lineTo(x+w,lineY); ctx.stroke(); ctx.globalAlpha=1;
   rects.name={x,y,w,h:lineY-y+u};
@@ -929,11 +1917,11 @@ function drawDateBlock(ctx,T,x,y,u,w,align,interactive,rects){
   const lx = align==='left'?x:x+w;
   ctx.textAlign=align; ctx.textBaseline='alphabetic';
   ctx.fillStyle=T.muted; ctx.font=`600 ${labFs}px ${F.ui.fam}`;
-  ctx.fillText('Date',lx,y+labFs);
+  ctx.fillText(t('dateLabel'),lx,y+labFs);
   const lineY=y+labFs+u*2.9*1.05;
   const d=fmtDate(state.date);
   ctx.font=`500 ${valFs}px ${F.ui.fam}`; ctx.fillStyle=T.ink;
-  if(d) ctx.fillText(d,lx,lineY-u*.55);
+  if(d){ const tw=ctx.measureText(d).width; if(tw>w) ctx.font=`500 ${valFs*w/tw}px ${F.ui.fam}`; ctx.fillText(d,lx,lineY-u*.55); }
   ctx.strokeStyle=T.ink; ctx.globalAlpha=.35; ctx.lineWidth=Math.max(1,u*.09);
   ctx.beginPath(); ctx.moveTo(x,lineY); ctx.lineTo(x+w,lineY); ctx.stroke(); ctx.globalAlpha=1;
   rects.date={x,y,w,h:lineY-y+u};
@@ -988,7 +1976,7 @@ function drawLayout(ctx,W,H,mode,interactive){
   return {cx,cy,R,rects,fits,W,H};
 }
 function legendHeight(u,maxW,rowGap){
-  let h=0; LEGEND.forEach((it,i)=>{ h+=legendItem(null,null,it,0,0,u,maxW,true)+(i?rowGap:0); }); return h;
+  let h=0; legendItems().forEach((it,i)=>{ h+=legendItem(null,null,it,0,0,u,maxW,true)+(i?rowGap:0); }); return h;
 }
 
 // ---------- on-screen canvas ----------
@@ -1059,7 +2047,7 @@ canvas.addEventListener('click',ev=>{
   const h=hitTest(ev);
   if(!h){ closePop(); return; }
   if(mqMobile.matches && !h.field){ closePop(); setMView('fill'); select(h.area, h.label ? null : h.ring, false); return; }
-  if(exampleOn){ toast('This is an example. Untick “Show Example” to edit your own wheel.'); return; }
+  if(exampleOn){ toast(t('toastExampleEdit')); return; }
   if(h.field){ openPop(h.field, ev.clientX, ev.clientY); return; }
   closePop();
   select(h.area, h.label ? null : h.ring, true);
@@ -1113,10 +2101,10 @@ function updateMeters(){
     const info = sel.area!==null ? fitInfo[sel.area+':'+f.dataset.ring] : null;
     if(!info){ i.style.width='0'; em.textContent=''; return; }
     const r=info.ratio;
-    let w=Math.max(.08,Math.min(1,r)), col='var(--good)', msg='Fits comfortably';
-    if(info.truncated){ col='var(--bad)'; msg='Too long to fit, try shortening'; w=.08; }
-    else if(r<.42){ col='var(--bad)'; msg='Very small, consider shortening'; }
-    else if(r<.68){ col='var(--warn)'; msg='Getting small'; }
+    let w=Math.max(.08,Math.min(1,r)), col='var(--good)', msg=t('fitsWell');
+    if(info.truncated){ col='var(--bad)'; msg=t('tooLong'); w=.08; }
+    else if(r<.42){ col='var(--bad)'; msg=t('verySmall'); }
+    else if(r<.68){ col='var(--warn)'; msg=t('gettingSmall'); }
     i.style.width=(w*100)+'%'; i.style.background=col; em.textContent=msg;
   });
 }
@@ -1125,7 +2113,7 @@ function updateMeters(){
 const appEl=$('#app'), focusCv=$('#focusCv'), fctx=focusCv.getContext('2d');
 const mText=$('#mText'), mName=$('#mName');
 let mvMode='fill', focusRot=0, rotAnim=0;
-const RING_LABEL={goals:'One or more goals in this area', steps:'Steps I can take in the next 2 weeks', feel:'How I’ll feel with this goal achieved'};
+const RING_LABEL={goals:'phGoals', steps:'phSteps', feel:'phFeelMobile'};
 const angOf = area => (area+.5)*2*Math.PI/state.areas.length;
 function setMView(v){
   mvMode=v; appEl.classList.toggle('mv-fill',v==='fill'); appEl.classList.toggle('mv-poster',v==='poster');
@@ -1194,20 +2182,20 @@ function mSync(){
   $('#mCount').textContent=`${sel.area+1} / ${n}`;
   document.querySelectorAll('[data-mring]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mring===sel.ring)));
   if(document.activeElement!==mText) mText.value=a[sel.ring]||'';
-  mText.placeholder=RING_LABEL[sel.ring];
+  mText.placeholder=t(RING_LABEL[sel.ring]);
   mText.readOnly=exampleOn; mName.readOnly=exampleOn; $('#mNote').hidden=!exampleOn;
   const last = sel.area===n-1 && sel.ring==='feel', first = sel.area===0 && sel.ring==='goals';
-  $('#mFwd').textContent = last ? 'See my poster' : 'Next';
+  $('#mFwd').textContent = last ? t('seeMyPoster') : t('next');
   $('#mBack').disabled = first;
   mMeter();
 }
 function mMeter(){
   const i=$('#mMeter i'), em=$('#mMeter em'), info=sel.area!==null ? fitInfo[sel.area+':'+sel.ring] : null;
   if(!info){ i.style.width='0'; em.textContent=''; return; }
-  const r=info.ratio; let w=Math.max(.08,Math.min(1,r)), col='var(--good)', msg='Fits comfortably';
-  if(info.truncated){ col='var(--bad)'; msg='Too long to fit, try shortening'; w=.08; }
-  else if(r<.42){ col='var(--bad)'; msg='Very small, consider shortening'; }
-  else if(r<.68){ col='var(--warn)'; msg='Getting small'; }
+  const r=info.ratio; let w=Math.max(.08,Math.min(1,r)), col='var(--good)', msg=t('fitsWell');
+  if(info.truncated){ col='var(--bad)'; msg=t('tooLong'); w=.08; }
+  else if(r<.42){ col='var(--bad)'; msg=t('verySmall'); }
+  else if(r<.68){ col='var(--warn)'; msg=t('gettingSmall'); }
   i.style.width=(w*100)+'%'; i.style.background=col; em.textContent=msg;
 }
 function mStep(dir){
@@ -1215,7 +2203,7 @@ function mStep(dir){
   if(dir>0){
     if(idx<2) return mSelect(sel.area, RING_ORDER[idx+1], false);
     if(sel.area<n-1) return mSelect(sel.area+1,'goals',false);
-    mText.blur(); setMView('poster'); toast('Here’s your poster. Tap Export to save it.');
+    mText.blur(); setMView('poster'); toast(t('toastHerePoster'));
   } else {
     if(idx>0) return mSelect(sel.area, RING_ORDER[idx-1], false);
     if(sel.area>0) return mSelect(sel.area-1,'feel',false);
@@ -1233,7 +2221,7 @@ mText.addEventListener('blur',()=>{ appEl.classList.remove('typing'); requestAni
 mName.addEventListener('input',()=>{ if(sel.area===null||exampleOn) return; state.areas[sel.area].name=mName.value; persist(); schedule(); });
 mName.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); mText.focus(); } });
 document.querySelectorAll('.mdet [data-f]').forEach(b=>b.addEventListener('click',e=>{
-  if(exampleOn){ toast('This is an example. Untick “Example” to edit your own wheel.'); return; }
+  if(exampleOn){ toast(t('toastExampleEditMobile')); return; }
   const r=b.getBoundingClientRect(); e.stopPropagation(); openPop(b.dataset.f, window.innerWidth/2, Math.max(70, r.top-260));
 }));
 // keep the layout above the on-screen keyboard
@@ -1242,16 +2230,16 @@ if(window.visualViewport){ const vv=window.visualViewport; const fit=()=>{ docum
 // ---------- poster detail popover (title, name, date) ----------
 const pop=$('#fieldPop'), fpInput=$('#fpInput'), fpLabel=$('#fpLabel');
 let popField=null;
-const POP={ title:{label:'Title', type:'text', ph:'My Goals'},
-            name:{label:'Signed', type:'text', ph:'Your name, or leave blank to sign by hand'},
-            date:{label:'Date', type:'date', ph:''} };
+const POP={ title:{label:'popTitle', type:'text', ph:'defaultTitle'},
+            name:{label:'popSigned', type:'text', ph:'popNamePh'},
+            date:{label:'popDate', type:'date', ph:''} };
 function openPop(field,x,y){
   popField=field; const cfg=POP[field];
-  fpLabel.textContent=cfg.label; fpInput.type=cfg.type; fpInput.placeholder=cfg.ph; fpInput.maxLength=40;
+  fpLabel.textContent=t(cfg.label); fpInput.type=cfg.type; fpInput.placeholder=cfg.ph?t(cfg.ph):''; fpInput.maxLength=40;
   fpInput.value=state[field]||'';
   $('#sigTools').hidden = field!=='name';
   $('#sigRemove').hidden = !state.sig;
-  $('#sigUpload').textContent = state.sig ? 'Upload a different signature picture' : 'Upload a picture of your signature';
+  $('#sigUpload').textContent = state.sig ? t('sigUploadAgain') : t('sigUpload');
   pop.hidden=false;
   const pw=pop.offsetWidth, ph=pop.offsetHeight;
   pop.style.left=Math.max(8,Math.min(window.innerWidth-pw-8, x-pw/2))+'px';
@@ -1266,10 +2254,10 @@ const sigFile=$('#sigFile');
 $('#sigUpload').addEventListener('click',()=>sigFile.click());
 sigFile.addEventListener('change',async()=>{
   const f=sigFile.files[0]; sigFile.value=''; if(!f) return;
-  try{ state.sig=await processSig(f); loadSig(); persist(); schedule(); $('#sigRemove').hidden=false; toast('Signature added'); closePop(); }
-  catch(e){ toast('That picture couldn’t be used. Try a clear photo of your signature on white paper.'); }
+  try{ state.sig=await processSig(f); loadSig(); persist(); schedule(); $('#sigRemove').hidden=false; toast(t('toastSigAdded')); closePop(); }
+  catch(e){ toast(t('toastSigBad')); }
 });
-$('#sigRemove').addEventListener('click',()=>{ state.sig=''; loadSig(); persist(); schedule(); $('#sigRemove').hidden=true; toast('Signature picture removed'); });
+$('#sigRemove').addEventListener('click',()=>{ state.sig=''; loadSig(); persist(); schedule(); $('#sigRemove').hidden=true; toast(t('toastSigRemoved')); });
 // Turn a photo of a signature into a clean, transparent image
 async function processSig(file){
   const url=URL.createObjectURL(file);
@@ -1327,10 +2315,9 @@ const BG_PRESETS=[['Lilac','#F3F0F9'],['Cream','#FBF6EC'],['Blush','#FBEEF1'],['
 function buildBgSwatches(){
   document.querySelectorAll('.bgsw').forEach(box=>{
     box.innerHTML='';
-    BG_PRESETS.forEach(([name,hex])=>{ const b=document.createElement('button'); b.type='button'; b.style.background=hex; b.dataset.bg=hex;
-      b.setAttribute('aria-label',name+' background'); b.title=name; b.addEventListener('click',()=>setBg(hex)); box.append(b); });
-    const c=document.createElement('label'); c.className='bgcustom'; c.title='Choose any colour';
-    c.innerHTML='<input type="color" aria-label="Choose any background colour">';
+    BG_PRESETS.forEach(([,hex],i)=>{ const b=document.createElement('button'); b.type='button'; b.style.background=hex; b.dataset.bg=hex; b.dataset.bgi=i; b.addEventListener('click',()=>setBg(hex)); box.append(b); });
+    const c=document.createElement('label'); c.className='bgcustom'; c.dataset.i18nTitle='bgAnyColour';
+    c.innerHTML='<input type="color" data-i18n-aria="bgAnyColourAria">';
     const inp=c.querySelector('input'); inp.addEventListener('input',()=>setBg(inp.value)); box.append(c);
   });
   const wi=document.getElementById('bgWheelIn'); wi.addEventListener('input',()=>setBg(wi.value));
@@ -1346,31 +2333,31 @@ function syncBg(){
   document.querySelectorAll('.bgresetm').forEach(b=>b.hidden = cur===DEFAULT_BG.toLowerCase());
 }
 function setBg(hex){ state.bg=hex; persist(); syncBg(); render(); }
-document.getElementById('bgReset').addEventListener('click',()=>{ setBg(DEFAULT_BG); toast('Background reset'); });
-document.getElementById('bgResetM').addEventListener('click',e=>{ e.stopPropagation(); setBg(DEFAULT_BG); toast('Background reset'); });
+document.getElementById('bgReset').addEventListener('click',()=>{ setBg(DEFAULT_BG); toast(t('toastBgReset')); });
+document.getElementById('bgResetM').addEventListener('click',e=>{ e.stopPropagation(); setBg(DEFAULT_BG); toast(t('toastBgReset')); });
 
 // ---------- removing sections (this visit only) ----------
 function removeSection(i){
-  if(exampleOn){ toast('This is an example. Untick “Show Example” to change your own wheel.'); return; }
-  if(state.areas.length<=MIN_AREAS){ toast(`The wheel needs at least ${MIN_AREAS} sections`); return; }
+  if(exampleOn){ toast(t('toastExampleChange')); return; }
+  if(state.areas.length<=MIN_AREAS){ toast(t('toastMinSections',{n:MIN_AREAS})); return; }
   const a=state.areas[i]; removed.add(a);
   state.areas = allAreas.filter(x=>!removed.has(x));
   sel={area:null,ring:null};
   syncRemoved(); persist();
   if(mqMobile.matches){ sel={area:Math.min(i,state.areas.length-1),ring:'goals'}; }
   select(null,null,false); relayout();
-  toast(`“${a.name||'Section'}” removed. Refresh the page, or use ⋯ → Restore, to bring it back.`);
+  toast(t('toastRemoved',{name:a.name||t('sectionFallback')}));
 }
 function restoreRemoved(silent){
   if(!removed.size) return;
   removed.clear(); state.areas = allAreas.slice(); syncRemoved();
-  if(!silent){ persist(); select(null,null,false); relayout(); toast('All sections are back'); }
+  if(!silent){ persist(); select(null,null,false); relayout(); toast(t('toastAllBack')); }
 }
 function syncRemoved(){
   const n=removed.size, b=document.getElementById('restoreAreas');
   if(!b) return;
   b.hidden=!n; document.getElementById('restoreHr').hidden=!n;
-  b.textContent = n===1 ? 'Restore 1 removed section' : `Restore ${n} removed sections`;
+  b.textContent = n===1 ? t('restoreOne') : t('restoreMany',{n});
 }
 document.getElementById('removeArea').addEventListener('click',()=>{ if(sel.area!==null) removeSection(sel.area); });
 document.getElementById('mRemove').addEventListener('click',e=>{ e.stopPropagation(); if(sel.area!==null) removeSection(sel.area); });
@@ -1381,28 +2368,36 @@ async function fontsReady(){
   try{
     await Promise.all([
       document.fonts.load('500 40px Figtree'), document.fonts.load('600 40px Figtree'), document.fonts.load('700 40px Figtree'),
-      document.fonts.load('400 40px Marcellus'), document.fonts.load('600 40px Caveat')
+      document.fonts.load('400 40px Marcellus'), document.fonts.load('600 40px Caveat'),
+      ...(needsGreek() ? ['500 40px Manrope','600 40px Manrope','700 40px Manrope','400 40px "GFS Didot"','600 40px "Playpen Sans"'].map(f=>document.fonts.load(f,'αβγ')) : [])
     ]);
     await document.fonts.ready;
   }catch(e){}
 }
+function needsGreek(){ const s=state; return lang==='el' || /[\u0370-\u03ff]/.test(s.title+s.name+s.areas.map(a=>a.name+a.goals+a.steps+a.feel).join('')); }
 function renderOff(W,H,mode){
   const c=document.createElement('canvas'); c.width=W; c.height=H;
   drawLayout(c.getContext('2d'),W,H,mode,false); return c;
 }
-function slug(){ return (state.title.trim()||'my-goals').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'my-goals'; }
-const toSlug = t => t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Greek letters are spelt out in Latin letters so file names work everywhere
+const GREEK_LATIN={α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'};
+const toSlug = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ου/g,'ou').replace(/[\u03b1-\u03c9\u03c2]/g,c=>GREEK_LATIN[c]||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function slug(){ return toSlug(state.title.trim()) || t('fileMyGoals'); }
 // The person's name: the signed name, or "Sam" from a title like "Sam's Goals"
 function personName(){
   const signed=state.name.trim(); if(signed) return signed;
-  const m=state.title.trim().match(/^(.+?)['’]s?\s+(goals?|wheel|intentions|dreams|vision|plan)\b/i) || state.title.trim().match(/^(.+?)['’]s\b/);
-  return m ? m[1].trim() : '';
+  const title=state.title.trim();
+  const pats=[/^(.+?)['’]s?\s+(goals?|wheel|intentions|dreams|vision|plan)\b/i, /^(.+?)['’]s\b/,
+    /^(?:las\s+|los\s+)?(?:metas|objetivos|sueños)\s+de\s+(.+)$/i, /^(?:les\s+)?(?:objectifs|rêves)\s+de\s+(.+)$/i,
+    /^(?:os\s+)?(?:objetivos|sonhos)\s+d[eoa]\s+(.+)$/i, /^(?:οι\s+)?στόχοι\s+(?:του|της)\s+(.+)$/i];
+  for(const re of pats){ const m=title.match(re); if(m) return m[1].trim(); }
+  return '';
 }
 // e.g. sam-rivera-goal-wheel-desktop-1920x1080.png  /  my-goals-collage-phone-1290x2796.png
 function exportName(kind, format, res){
   const who=toSlug(personName()), size=`${res[0]}x${res[1]}`;
-  const what = kind==='collage' ? 'goal-collage' : 'goal-wheel';
-  return who ? `${who}-${what}-${format}-${size}.png` : `${slug()}${kind==='collage'?'-collage':''}-${format}-${size}.png`;
+  const what = t(kind==='collage' ? 'fileCollage' : 'fileWheel'), fmt = t(format==='desktop' ? 'fileDesktop' : 'filePhone');
+  return who ? `${who}-${what}-${fmt}-${size}.png` : `${slug()}${kind==='collage'?'-'+what:''}-${fmt}-${size}.png`;
 }
 function download(blob,name){
   const url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -1412,7 +2407,7 @@ function download(blob,name){
 async function exportPNG(mode){
   await fontsReady();
   const [W,H]=state.res[mode], c=renderOff(W,H,mode);
-  c.toBlob(b=>{ download(b,exportName('wheel',mode,[W,H])); toast(mode==='desktop'?'Exported desktop wallpaper':'Exported phone wallpaper'); },'image/png');
+  c.toBlob(b=>{ download(b,exportName('wheel',mode,[W,H])); toast(t(mode==='desktop'?'toastExportedDesktop':'toastExportedPhone')); },'image/png');
 }
 async function exportPDF(){
   if(!window.jspdf){ toast('The PDF tool didn’t load. Check your connection and reload the page.'); return; }
@@ -1442,16 +2437,17 @@ function openRes(key){
   row.after(resMenu);
   document.querySelectorAll('.caret').forEach(c=>c.setAttribute('aria-expanded', String(c.dataset.res===key)));
   const isPreset=list.some(([,w,h])=>w===cur[0]&&h===cur[1]);
-  resMenu.innerHTML='<p class="rtitle">Choose a size</p>'+list.map(([n,w,h])=>
-    `<button role="menuitemradio" aria-checked="${w===cur[0]&&h===cur[1]}" data-w="${w}" data-h="${h}">${n} <small>${w} × ${h}</small></button>`).join('')+
-    `<button role="menuitemradio" aria-checked="${!isPreset}" data-custom="1">Custom size… <small>${isPreset?'':fmtRes(cur)}</small></button>
-     <div class="rescustom" hidden><input type="number" min="320" max="8000" aria-label="Width in pixels" value="${cur[0]}"> × <input type="number" min="320" max="8000" aria-label="Height in pixels" value="${cur[1]}"><button class="btn primary">Use</button></div>`;
+  const resName = n => n==='HD laptop' ? t('resHdLaptop') : n==='Ultrawide' ? t('resUltrawide') : n;
+  resMenu.innerHTML=`<p class="rtitle">${t('chooseSize')}</p>`+list.map(([n,w,h])=>
+    `<button role="menuitemradio" aria-checked="${w===cur[0]&&h===cur[1]}" data-w="${w}" data-h="${h}">${resName(n)} <small>${w} × ${h}</small></button>`).join('')+
+    `<button role="menuitemradio" aria-checked="${!isPreset}" data-custom="1">${t('customSize')} <small>${isPreset?'':fmtRes(cur)}</small></button>
+     <div class="rescustom" hidden><input type="number" min="320" max="8000" aria-label="${t('widthAria')}" value="${cur[0]}"> × <input type="number" min="320" max="8000" aria-label="${t('heightAria')}" value="${cur[1]}"><button class="btn primary">${t('use')}</button></div>`;
   resMenu.hidden=false;
   resMenu.querySelectorAll('button[data-w]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); setRes(key,[+b.dataset.w,+b.dataset.h]); }));
   const custom=resMenu.querySelector('.rescustom'), [wIn,hIn]=custom.querySelectorAll('input');
   resMenu.querySelector('[data-custom]').addEventListener('click',e=>{ e.stopPropagation(); custom.hidden=false; wIn.focus(); wIn.select(); });
   const apply=()=>{ const w=Math.round(+wIn.value), h=Math.round(+hIn.value);
-    if(!(w>=320 && w<=8000 && h>=320 && h<=8000)){ toast('Use a width and height between 320 and 8000 pixels'); return; }
+    if(!(w>=320 && w<=8000 && h>=320 && h<=8000)){ toast(t('sizeRange')); return; }
     setRes(key,[w,h]); };
   custom.querySelector('.btn').addEventListener('click',e=>{ e.stopPropagation(); apply(); });
   [wIn,hIn].forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); apply(); } }));
@@ -1459,7 +2455,7 @@ function openRes(key){
 function closeRes(){ resKey=null; resMenu.hidden=true; document.querySelectorAll('.caret').forEach(c=>c.setAttribute('aria-expanded','false')); }
 function setRes(key,r){
   state.res[key]=r; persist(); syncResLabels(); closeRes();
-  toast(`${key.startsWith('collage')?'Collage':'Wallpaper'} size set to ${fmtRes(r)}`);
+  toast(t(key.startsWith('collage')?'collageSizeSet':'wallpaperSizeSet',{size:fmtRes(r)}));
   if(key==='phone' && state.preview==='phone') relayout();
 }
 document.querySelectorAll('.caret').forEach(c=>c.addEventListener('click',e=>{ e.stopPropagation(); openRes(c.dataset.res); }));
@@ -1467,18 +2463,18 @@ document.querySelectorAll('.caret').forEach(c=>c.addEventListener('click',e=>{ e
 // ---------- more menu: areas, save / open / reset ----------
 $('#saveFile').addEventListener('click',()=>{
   closeMenus();
-  download(new Blob([JSON.stringify(fullState(),null,2)],{type:'application/json'}), `${toSlug(personName()) ? toSlug(personName())+'-goal-wheel' : slug()}.json`); toast('Saved to file');
+  download(new Blob([JSON.stringify(fullState(),null,2)],{type:'application/json'}), `${toSlug(personName()) ? toSlug(personName())+'-'+t('fileWheel') : slug()}.json`); toast(t('toastSaved'));
 });
 const fileIn=$('#fileIn');
 $('#openFile').addEventListener('click',()=>{ closeMenus(); setExample(false); fileIn.click(); });
 fileIn.addEventListener('change',async()=>{
   const f=fileIn.files[0]; fileIn.value=''; if(!f) return;
-  try{ const s=JSON.parse(await f.text()); if(!validState(s)) throw 0; state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); persist(); syncToggles(); syncResLabels(); syncCollageUI(); select(null,null,false); relayout(); toast('Opened your saved wheel'); }
-  catch(e){ toast('That file isn’t a saved goal wheel'); }
+  try{ const s=JSON.parse(await f.text()); if(!validState(s)) throw 0; state=normalise(s); localiseDefaults(state); restoreDefaults(); resetRemovals(); loadSig(); persist(); syncToggles(); syncResLabels(); syncCollageUI(); select(null,null,false); relayout(); toast(t('toastOpened')); }
+  catch(e){ toast(t('toastBadFile')); }
 });
 $('#resetAll').addEventListener('click',()=>{
   closeMenus(); setExample(false);
-  if(!confirm('Clear everything and start a blank wheel? Save to file first if you want to keep this one.')) return;
+  if(!confirm(t('confirmReset'))) return;
   state=blankState(); resetRemovals(); loadSig(); persist(); syncToggles(); syncResLabels(); syncCollageUI(); select(null,null,false); relayout();
 });
 
@@ -1547,7 +2543,7 @@ function featherTile(im, cell, ov, hue){
     const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,mix(hue,'#FFFFFF',.55)); g.addColorStop(1,mix(hue,'#FFFFFF',.8));
     x.fillStyle=g; x.fillRect(0,0,w,h);
     x.fillStyle=mix(hue,'#1B1630',.35); x.globalAlpha=.65; x.textAlign='center'; x.textBaseline='middle';
-    x.font=`500 ${Math.min(w,h)*.06}px ${F.ui.fam}`; if(im!=='idle') x.fillText(im===false?'Picture unavailable':'Painting…', w/2, h/2); x.globalAlpha=1;
+    x.font=`500 ${Math.min(w,h)*.06}px ${F.ui.fam}`; if(im!=='idle') x.fillText(im===false?t('pictureUnavailable'):t('painting'), w/2, h/2); x.globalAlpha=1;
   }
   const f=ov*2;
   x.globalCompositeOperation='destination-out';
@@ -1620,12 +2616,12 @@ async function runCollage(){
   cScenes=sceneList();
   const [W,H]=collageSize(cFormat); cCanvas.width=W; cCanvas.height=H;
   cDownload.disabled=true;
-  if(!cScenes.length){ cImgs=[]; redrawCollage(); cBar.style.width='0'; setStatus('Write at least one goal on the wheel first, then try again.',true); cBusy=false; return; }
+  if(!cScenes.length){ cImgs=[]; redrawCollage(); cBar.style.width='0'; setStatus(t('statusNoGoals'),true); cBusy=false; return; }
   cImgs=cScenes.map(()=>null); redrawCollage();
   const [w,h]=sceneSize(cFormat,cScenes.length), seed=Math.floor(Math.random()*1e8);
   const n=cScenes.length; let done=0;
   const update=()=>{ cBar.style.width=(done/n*100)+'%';
-    setStatus(done<n ? `Painting picture ${Math.min(done+1,n)} of ${n}…${FAST?'':' The free service makes about one picture a minute.'}` : ''); };
+    setStatus(done<n ? t('statusPainting',{i:Math.min(done+1,n), n}) : ''); };
   update();
   const concurrency = FAST ? 3 : 1; let next=0;
   async function worker(){
@@ -1641,25 +2637,28 @@ async function runCollage(){
   if(job!==cJob) return;
   cBusy=false;
   const failed=cImgs.filter(x=>x===false).length;
-  if(failed===n){ setStatus('The picture service didn’t respond. Please try again in a few minutes.',true); return; }
+  if(failed===n){ setStatus(t('statusNoService'),true); return; }
   cDownload.disabled=false;
-  setStatus(failed ? `${failed} picture${failed>1?'s':''} couldn’t be made. Click “Make a new one” to try again.` : 'Your collage is ready.', !!failed);
+  setStatus(failed ? (failed>1 ? t('statusFailedMany',{n:failed}) : t('statusFailedOne')) : t('statusReady'), !!failed);
 }
 function syncCollageUI(){ cStyle.value=state.cStyle; $('#cTpl').value=state.cTpl||DEFAULT_TPL; $('#cLabels').checked=state.cLabels; }
 function showSettings(open){ cSettings.hidden=!open; cSettingsBtn.setAttribute('aria-expanded',String(open)); dlg.classList.toggle('setopen',open); }
 function openCollage(format, settingsOnly){
   closeMenus(); closePop(); syncCollageUI();
   cFormat=format; dlg.classList.toggle('desktop',format==='desktop'); dlg.classList.toggle('phone',format==='phone');
-  $('#cTitle').textContent = format==='desktop' ? 'Your goal collage: desktop' : 'Your goal collage: phone';
-  cDownload.textContent = format==='desktop' ? 'Download desktop collage' : 'Download phone collage';
+  collageTexts();
   if(!dlg.open) dlg.showModal();
   if(settingsOnly){
     cJob++; cBusy=false; showSettings(true); cDownload.disabled=true; cBar.style.width='0';
     const [W,H]=collageSize(format); cCanvas.width=W; cCanvas.height=H; cScenes=sceneList(); cImgs=cScenes.map(()=>'idle'); redrawCollage();
-    setStatus('Adjust the settings below, then click “Make collage with these settings”.'); return;
+    setStatus(t('statusAdjust')); return;
   }
   showSettings(false);
   fontsReady().then(runCollage);
+}
+function collageTexts(){
+  $('#cTitle').textContent = t(cFormat==='desktop' ? 'collageTitleDesktop' : 'collageTitlePhone');
+  cDownload.textContent = t(cFormat==='desktop' ? 'downloadDesktop' : 'downloadPhone');
 }
 function resetCollage(){ cJob++; cBusy=false; cImgs=[]; cScenes=[]; }
 cSettingsBtn.addEventListener('click',()=>showSettings(cSettings.hidden));
@@ -1668,31 +2667,22 @@ dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
 dlg.addEventListener('close',()=>{ cJob++; cBusy=false; });
 cStyle.addEventListener('change',()=>{ state.cStyle=cStyle.value; persist(); });
 $('#cTpl').addEventListener('input',e=>{ const v=e.target.value.trim(); state.cTpl = (v===DEFAULT_TPL) ? '' : e.target.value; persist(); });
-$('#cResetTpl').addEventListener('click',()=>{ state.cTpl=''; $('#cTpl').value=DEFAULT_TPL; persist(); toast('Prompt reset'); });
+$('#cResetTpl').addEventListener('click',()=>{ state.cTpl=''; $('#cTpl').value=DEFAULT_TPL; persist(); toast(t('toastPromptReset')); });
 $('#cLabels').addEventListener('change',e=>{ state.cLabels=e.target.checked; persist(); if(cScenes.length) redrawCollage(); });
 $('#cAgain').addEventListener('click',()=>{ showSettings(false); runCollage(); });
 $('#cMake').addEventListener('click',()=>{ showSettings(false); runCollage(); });
 document.querySelectorAll('[data-cog]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openCollage(b.dataset.cog,true); }));
 cDownload.addEventListener('click',()=>{
-  if(cTainted){ toast('Your browser blocked saving this collage. Right-click it and choose “Save image as”.'); return; }
-  try{ cCanvas.toBlob(b=>{ if(!b){ toast('The collage couldn’t be saved.'); return; } download(b,exportName('collage',cFormat,[cCanvas.width,cCanvas.height])); toast('Downloaded your collage'); },'image/png'); }
-  catch(e){ toast('Your browser blocked saving this collage. Right-click it and choose “Save image as”.'); }
+  if(cTainted){ toast(t('toastCollageBlocked')); return; }
+  try{ cCanvas.toBlob(b=>{ if(!b){ toast(t('toastCollageNotSaved')); return; } download(b,exportName('collage',cFormat,[cCanvas.width,cCanvas.height])); toast(t('toastCollageDownloaded')); },'image/png'); }
+  catch(e){ toast(t('toastCollageBlocked')); }
 });
 
 // ---------- example wheel ----------
-const EXAMPLE_AREAS=[
-  ['Spiritual development','Meditate every morning\nSpend a weekend on retreat','Sit quietly for 10 minutes after waking','Calm and centred'],
-  ['Intimate relationships','More quality time together, with phones away','Book a weekly date night','Loved and close'],
-  ['Career','Start my own creative business','Sketch my business idea and talk to 3 people about it','Proud and free'],
-  ['Friends & family','See family every month and call friends more often','Call Mum on Sunday','Connected'],
-  ['Health','Run a 10k and sleep 8 hours a night','Go running twice a week','Strong and full of energy'],
-  ['Finance','Save for a trip around Japan','Set up a monthly savings transfer','Secure and excited'],
-  ['Hobbies','Learn to play the guitar','Practise for 15 minutes every day','Joyful'],
-];
 function exampleState(){
   const e=blankState();
-  e.title='Sam’s Goals'; e.name='Sam Rivera'; e.sig='';
-  e.areas=EXAMPLE_AREAS.map(([name,goals,steps,feel],i)=>({name,c:i,goals,steps,feel}));
+  e.title=t('exampleTitle'); e.name='Sam Rivera'; e.sig='';
+  e.areas=t('exampleAreas').map(([name,goals,steps,feel],i)=>({name,c:i,goals,steps,feel}));
   return e;
 }
 const SHARED=['theme','preview','cStyle','cTpl','cLabels','res','bg'];
@@ -1741,50 +2731,29 @@ function shapeBox(sh){
   const x=Math.min(...xs), y=Math.min(...ys); return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
 }
 const ring = key => () => sectorShape(0, RINGS[key].r0, RINGS[key].r1);
+// Tour steps: where to point. The words come from t('mobileTour') / t('tour'), in the same order.
 const MOBILE_TOUR=[
-  {t:null, h:'Welcome to your Goal Wheel', p:'Let’s take a quick look at how it works. It only takes a minute.'},
-  {t:()=>elShape('#focusCv'), h:'Your wheel, up close', p:'This shows the part of your life you are working on. Swipe it left or right to turn the wheel, or tap a ring to jump straight to it.'},
-  {t:()=>elShape('.mhead'), h:'Which part of your life', p:'This is the slice you are filling in. Tap the name to change it, and use the ‹ and › arrows to move around the wheel.'},
-  {t:()=>elShape('.mtabs'), h:'GOALS, STEPS, FEELINGS', p:'Each slice has three rings. Blue is your goals, orange is small steps for the next two weeks, and pink is how you will feel when your goal comes true. Tap one to write in it.'},
-  {t:()=>elShape('#mText'), h:'Type here', p:'Write in this box. Your words appear on the wheel straight away, curved to fit.'},
-  {t:()=>elShape('.mnav'), h:'Next and Back', p:'Tap Next to move to the next ring, and then on to the next part of your life. Back takes you back one step.'},
-  {t:()=>elShape('.mdet'), h:'Title, signature and date', p:'Tap these to change the title, sign your name (or add a photo of your real signature) and set the date.'},
-  {t:()=>elShape('#mView'), h:'See the whole poster', p:'Tap “Whole poster” to see everything at once. Tap any slice there to jump back and fill it in.'},
-  {t:()=>elShape('#exBox'), h:'Example', p:'Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe.'},
-  {t:()=>elShape('#dlBtn'), h:'Export', p:'When you are happy, tap Export to save your wheel as a phone or computer wallpaper, or let AI make a collage with a picture for each of your goals.'},
-  {t:()=>elShape('#moreBtn'), h:'More options', p:'Tap here to choose a phone or desktop poster, colour or black and white, and to save your wheel to a file or start a fresh one.'},
-  {t:()=>elShape('#tourBtn'), h:'That’s it!', p:'Tap Get started any time to see this tour again. Have fun dreaming big!'},
+  {t:null}, {t:()=>elShape('#focusCv')}, {t:()=>elShape('.mhead')}, {t:()=>elShape('.mtabs')}, {t:()=>elShape('#mText')},
+  {t:()=>elShape('.mnav')}, {t:()=>elShape('.mdet')}, {t:()=>elShape('#mView')}, {t:()=>elShape('#exBox')},
+  {t:()=>elShape('#dlBtn')}, {t:()=>elShape('#moreBtn')}, {t:()=>elShape('#langBtn')}, {t:()=>elShape('#tourBtn')},
 ];
 const TOUR=[
-  {t:null, h:'Welcome to your Goal Wheel', p:'Let’s take a quick look at how it works. It only takes a minute.'},
-  {t:ring('goals'), h:'Your GOALS', p:'The big outside ring is for your goals. Click on it, then type what you would love to have in this part of your life.'},
-  {t:ring('steps'), h:'Your STEPS', p:'The middle ring is for small steps you can take in the next two weeks to get closer to your goal.'},
-  {t:ring('feel'), h:'Your FEELINGS', p:'The inside ring, next to the heart, is for how you will feel when your goal comes true. Happy? Free? Proud?'},
-  {t:()=>sectorShape(0,1.0,1.17), h:'Life areas', p:'Each slice is one part of your life. Click the name to change it to anything you like.'},
-  {t:wheelShape, m:false, h:'Typing in a slice', p:'Click any slice and type in the box on the right. Press Enter to jump to the next ring, and Enter again to move to the next part of your life.'},
-  {t:()=>elShape('#mView'), d:false, h:'Fill in, one slice at a time', p:'Tap “Fill in” to write in your wheel slice by slice. The wheel turns to show you where you are. Tap Next to move on, or swipe the wheel to jump to another part of your life. “Whole poster” shows everything at once.'},
-  {t:()=>fieldShape('title'), h:'The title', p:'Click the title to change it.'},
-  {t:()=>fieldShape('name'), h:'Sign your name', p:'Click here to sign. You can type your name, or upload a photo of your real signature.'},
-  {t:()=>fieldShape('date'), h:'The date', p:'Click the date to change it.'},
-  {t:()=>elShape('#fmtSeg'), m:false, h:'Output format', p:'Pick Desktop for your computer, or Phone to make a tall picture for your phone.'},
-  {t:()=>elShape('#colSeg'), m:false, h:'Colour or black & white', p:'Choose a colourful wheel, or black and white like a printed worksheet.'},
-  {t:()=>elShape('#bgWheel'), m:false, onlyColour:true, h:'Background colour', p:'Click here to choose any background colour for your poster. The text changes colour automatically so it stays easy to read, and Reset takes you back to the original.'},
-  {t:()=>elShape('#exBox'), h:'Show Example', p:'Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe.'},
-  {t:()=>elShape('#dlBtn'), h:'Export', p:'When you are happy, click Export. Save your wheel as a wallpaper for your computer or phone, or let AI make a collage with a picture for each of your goals.'},
-  {t:()=>elShape('#moreBtn'), h:'Save your work', p:'Click here to save your wheel to a file, open it again later, or start a fresh one. Your wheel is also kept in this browser for you.'},
-  {t:()=>elShape('#moreBtn'), d:false, h:'Desktop or phone, colour or not', p:'This menu also lets you choose a desktop or phone poster, and colour or black and white.'},
-  {t:()=>elShape('#tourBtn'), h:'That’s it!', p:'Click Get started any time to see this tour again. Have fun dreaming big!'},
+  {t:null}, {t:ring('goals')}, {t:ring('steps')}, {t:ring('feel')}, {t:()=>sectorShape(0,1.0,1.17)}, {t:wheelShape},
+  {t:()=>fieldShape('title')}, {t:()=>fieldShape('name')}, {t:()=>fieldShape('date')},
+  {t:()=>elShape('#fmtSeg')}, {t:()=>elShape('#colSeg')}, {t:()=>elShape('#bgWheel'), onlyColour:true},
+  {t:()=>elShape('#exBox')}, {t:()=>elShape('#dlBtn')}, {t:()=>elShape('#moreBtn')}, {t:()=>elShape('#langBtn')}, {t:()=>elShape('#tourBtn')},
 ];
+const withWords = (steps,key) => steps.map((st,i)=>Object.assign({}, st, {h:t(key)[i][0], p:t(key)[i][1]}));
 let tourIdx=0, activeTour=TOUR;
 function placeTour(){
   const step=activeTour[tourIdx]; let sh=null;
   try{ sh=step.t ? step.t() : null; }catch(e){ sh=null; }
   const d = sh ? shapePath(sh) : '';
   tourCut.setAttribute('d',d); tourLine.setAttribute('d',d);
-  $('#tourCount').textContent=`Step ${tourIdx+1} of ${activeTour.length}`;
+  $('#tourCount').textContent=t('stepOf',{i:tourIdx+1, n:activeTour.length});
   $('#tourTitle').textContent=step.h; $('#tourText').textContent=step.p;
   $('#tourBack').disabled = tourIdx===0;
-  $('#tourNext').textContent = tourIdx===activeTour.length-1 ? 'Finish' : 'Next';
+  $('#tourNext').textContent = tourIdx===activeTour.length-1 ? t('finish') : t('next');
   const vw=window.innerWidth, vh=window.innerHeight, bw=bubble.offsetWidth, bh=bubble.offsetHeight, gap=14;
   let bx, by;
   if(!sh){ bx=(vw-bw)/2; by=(vh-bh)/2; }
@@ -1801,7 +2770,7 @@ function placeTour(){
 
 function startTour(){ closeMenus(); closePop(); if(dlg.open) dlg.close(); const mob=mqMobile.matches;
   if(mob){ document.activeElement && document.activeElement.blur && document.activeElement.blur(); setMView('fill'); } else if(!editor.hidden) select(null,null,false);
-  hover=null; render(); activeTour = mob ? MOBILE_TOUR : TOUR.filter(st=>st.d!==false && !(st.onlyColour && state.theme!=='colour')); tourIdx=0; tourEl.hidden=false; placeTour(); setTimeout(placeTour,80); $("#tourNext").focus(); }
+  hover=null; render(); activeTour = mob ? withWords(MOBILE_TOUR,'mobileTour') : withWords(TOUR,'tour').filter(st=>!(st.onlyColour && state.theme!=='colour')); tourIdx=0; tourEl.hidden=false; placeTour(); setTimeout(placeTour,80); $("#tourNext").focus(); }
 function endTour(){ tourEl.hidden=true; $('#tourBtn').focus(); }
 $('#tourBtn').addEventListener('click',startTour);
 $('#tourNext').addEventListener('click',()=>{ if(tourIdx<activeTour.length-1){ tourIdx++; placeTour(); } else endTour(); });
@@ -1811,9 +2780,45 @@ document.addEventListener('keydown',e=>{ if(tourEl.hidden) return;
   if(e.key==='Escape') endTour(); else if(e.key==='ArrowRight') $('#tourNext').click(); else if(e.key==='ArrowLeft') $('#tourBack').click(); });
 window.addEventListener('resize',()=>{ if(!tourEl.hidden) requestAnimationFrame(placeTour); });
 
+// ---------- language picker ----------
+const langMenu=$('#langMenu');
+function buildLangMenu(){
+  langMenu.innerHTML=`<p class="ltitle">${t('langMenuTitle')}</p>`+LANGS.map(([c,n])=>
+    `<button role="menuitemradio" lang="${c}" aria-checked="${c===lang}" data-lang="${c}"><span class="flag">${FLAGS[c]}</span>${n}</button>`).join('');
+  langMenu.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); closeMenus(); setLang(b.dataset.lang); }));
+}
+wireMenu($('#langBtn'),langMenu);
+// phones: the flag sits beside "Fill in / Whole poster" (the top bar is full); desktop: top bar, far right
+const langWrap=$('#langBtn').parentElement;
+function placeLang(){ (mqMobile.matches ? $('#mLangSlot') : $('.bar .actions')).append(langWrap); }
+placeLang(); mqMobile.addEventListener('change',placeLang);
+function applyStaticText(){
+  document.documentElement.lang=lang; document.title=t('appName');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder=t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ el.setAttribute('aria-label',t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title=t(el.dataset.i18nTitle); });
+  document.querySelectorAll('.bgsw [data-bgi]').forEach(b=>{ const n=t('bgPresets')[+b.dataset.bgi]; b.title=n; b.setAttribute('aria-label',t('bgPresetAria',{name:n})); });
+  $('#langFlag').innerHTML=FLAGS[lang];
+  buildLangMenu();
+}
+function setLang(code){
+  if(code===lang || !I18N[code]) return;
+  lang=code;
+  try{ localStorage.setItem(LANG_KEY,code); }catch(e){}
+  try{ const u=new URL(location.href); if(u.searchParams.has('lang')){ u.searchParams.set('lang',code); history.replaceState(null,'',u); } }catch(e){}
+  closePop();
+  if(exampleOn){ const e=exampleState(); SHARED.forEach(k=>e[k]=state[k]); state=e; resetRemovals(); localiseDefaults(ownState); }
+  else { localiseDefaults(state, allAreas); persist(); }
+  applyStaticText(); syncRemoved(); syncResLabels(); if(dlg.open) collageTexts();
+  select(sel.area, sel.ring, false); relayout();
+  fontsReady().then(()=>{ widthCache.clear(); render(); });
+  toast(t('toastLang',{name:LANGS.find(l=>l[0]===code)[1]}));
+}
+
 // ---------- boot ----------
 $('#appVer').textContent=APP_VERSION;
-if(restoreDefaults()){ persist(); setTimeout(()=>toast('Your missing life area is back'),600); }
+if(restoreDefaults()){ persist(); setTimeout(()=>toast(t('toastAreaBack')),600); }
 resetRemovals();
 if(location.hash==='#collage-demo' || location.hash==='#collage-demo-phone'){
   const fmt = location.hash.endsWith('phone') ? 'phone' : 'desktop';
@@ -1821,10 +2826,10 @@ if(location.hash==='#collage-demo' || location.hash==='#collage-demo-phone'){
   setTimeout(()=>{ setExample(true); openCollage(fmt); },400);
 }
 loadSig();
-buildBgSwatches(); syncToggles(); syncCollageUI(); syncResLabels(); if(mqMobile.matches){ sel={area:0,ring:'goals'}; if(firstVisit) state.preview='phone'; } syncToggles(); select(null,null,false); relayout();
+buildBgSwatches(); applyStaticText(); syncRemoved(); syncToggles(); syncCollageUI(); syncResLabels(); if(mqMobile.matches){ sel={area:0,ring:'goals'}; if(firstVisit) state.preview='phone'; } syncToggles(); select(null,null,false); relayout();
 mqMobile.addEventListener('change',()=>{ select(sel.area, sel.ring||'goals', false); relayout(); });
 if(document.fonts){ document.fonts.ready.then(()=>{ widthCache.clear(); render(); }); fontsReady().then(()=>{ widthCache.clear(); render(); }); }
-window.__goalWheel={adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
+window.__goalWheel={setLang, get lang(){return lang}, adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
 })();
 </script>
 </body>
