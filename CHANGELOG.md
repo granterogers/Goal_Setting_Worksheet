@@ -2,6 +2,11 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.30
+- The app now uses the picture and voice helper's current address (the old Cloudflare address stopped working). Pictures, voice notes and the smart helper all work again
+- The simple backup reader (used only when the smart helper is down) understands more: "call it …" sets the title, "my name is …" signs the poster, and "… run a 10k and I'll feel strong" is split into a goal and a feeling. In all five languages
+- Tested with the real helper: voice notes in English and Spanish are turned into text and fill in the wheel
+
 ## v1.29
 - New "🎙 Talk to me" button (top bar on desktop; microphone at the top right on phones). Just talk about your goals and the wheel fills itself in as you speak
 - Live: each sentence goes on the wheel a moment after you say it. On a computer the panel sits beside the wheel and each change lights up; on a phone the close-up wheel turns to the part being filled in

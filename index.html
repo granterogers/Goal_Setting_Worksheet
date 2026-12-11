@@ -578,7 +578,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.29';
+const APP_VERSION = 'v1.30';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
 // ---------- languages ----------
 // All words shown to people live in I18N (one block per language). t('key') picks the current language.
@@ -3377,15 +3377,23 @@ const TALK_STEPS = ['step','next two weeks','this week','start by','first i','pa
 const TALK_FEEL = ['feel','feeling','i ll be','sentir','siento','sentire','sens','sentirai','sinto','sentirei','sentir me','νιωθ','νιωσ','αισθαν'];
 const TALK_UNDO = /^(undo|scratch that|forget that|deshaz|deshacer|olvida eso|annule|oublie ca|anula|anular|esquece isso|αναιρεσ|ξεχνα το)/;
 const TALK_LEAD = [/^(for|in|about|on) (my )?[^,]{2,40},\s*/i, /^(para|en|sobre) (la |el |los |las |mi |mis )?[^,]{2,40},\s*/i, /^(pour|dans|en|sur) (la |le |les |l'|ma |mon |mes )?[^,]{2,40},\s*/i, /^(na|no|nas|nos|para a|para o|em|sobre) [^,]{2,40},\s*/i, /^(στην|στον|στο|στη|για την|για τον|για το|για) [^,]{2,40},\s*/i,
-  /^(i would feel |i ll feel |i will feel |i feel |feeling |my (main |big )?(goal|dream|aim) (is|would be) (to )?|i (want|would like|d like|wanna|hope) to |i will |i ll |my (next |first )?(small )?step (is|would be) (to )?)/i,
+  /^(i would feel |i'?ll feel |i will feel |i feel |feeling |my (main |big )?(goal|dream|aim) (is|would be) (to )?|i (want|would like|'?d like|wanna|hope) to |i will |i'?ll |my (next |first )?(small )?step (is|would be) (to )?)/i,
   /^(me sentire |me siento |sentirme |mi (meta|objetivo|sueno) es |quiero |me gustaria |voy a |mi (primer |siguiente )?paso es )/i,
   /^(je me sentirai |je me sens |me sentir |mon (objectif|but|reve) (est|serait) (de |d')?|je veux |je voudrais |je vais |ma (premiere |prochaine )?etape (est|serait) (de |d')?)/i,
   /^(vou sentir-me |sinto-me |sentir-me |vou me sentir |o meu (objetivo|sonho) e |quero |gostava de |vou |o (meu )?(primeiro |proximo )?passo e )/i,
   /^(θα νιωσω |νιωθω |ο στοχος μου ειναι να |θελω να |το (πρωτο |επομενο )?βημα (μου )?ειναι να |θα )/i];
+// "call it …" sets the title, "my name is …" signs it
+const TALK_TITLE = /(?:^|\s)(?:let['’]?s |please )?(?:call it|call the poster|call my (?:poster|wheel)|title it|name it|the title (?:is|should be)|ll[áa]mal[oa]|ponle (?:de t[íi]tulo|el t[íi]tulo)|el t[íi]tulo (?:es|ser[áa])|appelle[- ]l[ea]|le titre (?:est|sera)|chama-lhe|o t[íi]tulo (?:é|e|vai ser)|ονόμασ[έε] το|ο τίτλος (?:είναι|θα είναι))\s*[:,]?\s+(.{2,80})$/i;
+const TALK_NAME = /(?:^|\s)(?:my name is|i['’]?m called|sign it(?: as)?|me llamo|mi nombre es|f[íi]rmalo como|je m['’]appelle|mon nom est|signe-le|chamo-me|o meu nome [ée]|assina como|με λένε|το όνομά μου είναι|υπόγραψέ το ως)\s+(.{2,60})$/i;
+// one sentence can hold several parts: "… run a 10k and I'll feel strong"
+const TALK_CLAUSE = /(?:,\s*|\s+)(?:and|y|et|e|και)\s+(?=(?:i['’]?ll feel|i will feel|i['’]?d feel|i would feel|i feel|my (?:next |first )?(?:small )?step|me sentir[ée]|me siento|mi (?:primer |siguiente )?paso|je me sentirai|je me sens|ma (?:premi[èe]re |prochaine )?[ée]tape|vou sentir-me|sinto-me|o (?:meu )?(?:primeiro |pr[óo]ximo )?passo|θα νιώσω|νιώθω|το (?:πρώτο |επόμενο )?βήμα))/i;
 function localInterpret(text){
-  const ops=[]; let area=talk.lastArea!=null && state.areas[talk.lastArea] ? state.areas[talk.lastArea].name : (sel.area!==null && state.areas[sel.area] ? state.areas[sel.area].name : state.areas[0].name);
-  const sentences=String(text).split(/(?<=[.!?;])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+  const ops=[], res={ops, title:null, name:null}; let area=talk.lastArea!=null && state.areas[talk.lastArea] ? state.areas[talk.lastArea].name : (sel.area!==null && state.areas[sel.area] ? state.areas[sel.area].name : state.areas[0].name);
+  const sentences=String(text).split(/(?<=[.!?;])\s+|\n+/).flatMap(x=>x.split(TALK_CLAUSE)).map(x=>x.trim()).filter(Boolean);
   for(const raw of sentences){
+    const plainRaw=raw.replace(/[.!?;]+$/,'').trim();
+    let m=plainRaw.match(TALK_TITLE); if(m){ res.title=m[1].replace(/^["“«]|["”»]$/g,'').trim(); continue; }
+    m=plainRaw.match(TALK_NAME); if(m){ res.name=m[1].trim(); continue; }
     const n=' '+normTxt(raw)+' ';
     if(TALK_UNDO.test(n.trim())){ ops.push({op:'undo'}); continue; }
     let found=state.areas.find(a=>normTxt(a.name).split(' ').filter(w=>w.length>3).some(w=>n.includes(' '+w)));
@@ -3398,7 +3406,7 @@ function localInterpret(text){
     ops.push({op:'add', area, ring, text:item});
   }
   talk.lastArea=Math.max(0,state.areas.findIndex(a=>a.name===area));
-  return {ops};
+  return res;
 }
 
 // ---------- example wheel ----------
