@@ -2,6 +2,16 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.31
+- "Talk to me" understands you much better: your voice is now always turned into text by Whisper (free, via the Cloudflare helper) instead of the browser's own speech recognition. It is recorded in pieces cut at your natural pauses, so each piece is a whole sentence, and Whisper is told your life area names so it spells them right
+- On computers you still see a live grey caption while you talk; the proper text replaces it a moment later. If the helper can't turn speech into text, the caption is used instead
+- Tidy-up when you press Stop: the helper reads your whole voice note again in one go, applies any corrections ("make that a 5k", "scratch that"), puts each thing in the right place, and rewrites it as a short clear phrase. The live results are replaced by the tidied ones, and one Undo takes back the whole voice note
+- Typed or pasted text and uploaded voice notes are also read in one go
+- The panel now sits exactly where the editing panel is, so opening it never moves or resizes the poster
+- Clicking "Talk to me" again closes the panel (the button stays highlighted while it is open)
+- Tidier panel: one full-width record button, the timer on one line, and evenly sized buttons that line up
+- cloudflare-worker.js: Whisper gets a voice-activity filter and hints, and /interpret has a new "whole voice note" mode. Paste it into the Cloudflare dashboard again to turn these on. Until then the app still works, without the tidy-up step
+
 ## v1.30
 - The app now uses the picture and voice helper's current address (the old Cloudflare address stopped working). Pictures, voice notes and the smart helper all work again
 - The simple backup reader (used only when the smart helper is down) understands more: "call it …" sets the title, "my name is …" signs the poster, and "… run a 10k and I'll feel strong" is split into a goal and a feeling. In all five languages

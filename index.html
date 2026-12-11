@@ -312,55 +312,56 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 }
 /* talk to me */
 .btn.talkbtn{color:var(--rose);border-color:color-mix(in srgb,var(--rose) 45%,var(--line))}
+.btn.talkbtn[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--rose-ink)}
 .mtalk{display:none}
-#talkDlg{position:fixed;inset:64px 16px auto auto;margin:0;width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 80px);z-index:30;border:1px solid var(--line);overflow:hidden}
-.tdlg{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;max-height:calc(100dvh - 82px);overflow:auto}
-.tdlg>*{flex:none}
-.tdlg h2{font:400 22px/1.2 var(--display);margin:0}
-.tdlg p{margin:0}
-.tkintro{font-size:13.5px;line-height:1.45}
-.tktips{font-size:12.5px;color:var(--muted);line-height:1.4}
-.tkrec{display:flex;align-items:center;gap:12px}
-.tkmic{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 20px 11px 14px;font-weight:700;font-size:15px;cursor:pointer;background:var(--rose);color:var(--rose-ink);white-space:nowrap}
+#talkDlg{position:fixed;left:auto;right:16px;top:72px;margin:0;width:340px;max-height:calc(100dvh - 88px);z-index:30;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.tdlg{display:flex;flex-direction:column;gap:10px;padding:14px;max-height:inherit;overflow:auto}
+.tdlg>*{flex:none;margin:0}
+.tdlg .dlghead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tdlg h2{font:400 21px/1.2 var(--display);margin:0}
+.tkintro{font-size:13px;line-height:1.45}
+.tktips{font-size:12px;color:var(--muted);line-height:1.4}
+.tdlg .btn{height:40px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-size:14px;border-radius:10px;width:100%}
+.tkmic{height:48px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:12px;font-weight:700;font-size:15.5px;cursor:pointer;background:var(--rose);color:var(--rose-ink)}
 .tkmic:hover{filter:brightness(1.06)}
-.tkmic .tkdot{width:16px;height:16px;border-radius:50%;background:currentColor;flex:none}
+.tkmic .tkdot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}
 .tkmic[aria-pressed="true"]{background:#C62828;color:#fff}
 .tkmic[aria-pressed="true"] .tkdot{border-radius:3px;animation:tkpulse 1.2s ease-in-out infinite}
 @keyframes tkpulse{50%{opacity:.35}}
-.tktime{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);flex:1;min-width:0}
+.tktime{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .tktime b{color:var(--ink);font-variant-numeric:tabular-nums}
-.tktime .cbar{width:100%}
-.tklimit{font-size:12.5px;color:var(--muted)}
-.tklimit .link{font-size:12.5px}
-#tkStatus{margin:0}
+.tktime .cbar{flex:1;width:auto}
+.tklimit{font-size:12px;color:var(--muted);line-height:1.4}
+.tklimit .link{font-size:12px}
+.tdlg #tkStatus{margin:0;min-height:0}
+.tdlg #tkStatus:empty{display:none}
 #tkStatus.warn{color:var(--warn,#B26A00)}
-.tkheard{font-size:13.5px;line-height:1.45;background:var(--field);border-radius:10px;padding:8px 10px;max-height:7.5em;overflow:auto}
-.tkheard b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.tkheard{font-size:13px;line-height:1.45;background:var(--field);border-radius:10px;padding:8px 10px;max-height:7.5em;overflow:auto}
+.tkheard b{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
 .tkheard i{color:var(--muted)}
-.tdlg>.tkfeed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:36px;overflow:auto}
+.tdlg>.tkfeed{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:36px;overflow:auto}
 .tkfeed:empty{display:none}
-.tkfeed li{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.35;padding:5px 8px;border-radius:8px;background:var(--field)}
-.tkfeed li .sw{flex:none;width:10px;height:10px;border-radius:50%;transform:translateY(1px)}
-.tkfeed li.warn{background:color-mix(in srgb,var(--warn,#E0A100) 14%,var(--panel));}
+.tkfeed li{display:flex;gap:8px;align-items:baseline;font-size:12.5px;line-height:1.35;padding:6px 9px;border-radius:9px;background:var(--field)}
+.tkfeed li.draft{opacity:.75}
+.tkfeed li .sw{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(1px)}
+.tkfeed li.warn{background:color-mix(in srgb,var(--warn,#E0A100) 14%,var(--panel))}
 .tkfeed li.fresh{animation:tkin .5s ease-out}
 @keyframes tkin{from{opacity:0;transform:translateY(-4px)}}
-.tktype{display:flex;gap:8px;align-items:flex-end}
-.tktype textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.4;resize:vertical}
+.tktype{display:flex;flex-direction:column;gap:8px}
+.tktype textarea{width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;resize:vertical;min-height:58px}
 .tktype textarea:focus{outline:none;border-color:var(--focus)}
-.tdlg .row{display:flex;gap:8px;align-items:center}
-@media (min-width:861px){ .app.talking .editor{width:430px;visibility:hidden} }
+.tkbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tdlg .note{font-size:11.5px;margin:0;text-align:center}
+@media (min-width:861px){ .app.talking .editor{visibility:hidden} }
 @media (max-width:860px){
   .bar .talkbtn{display:none}
   .mtalk{display:flex;align-items:center;justify-content:center;position:absolute;right:10px;top:9px;z-index:6;width:38px;height:34px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--rose) 45%,var(--line));background:var(--panel);font-size:17px;cursor:pointer}
   .app.typing .mtalk,.app.talking .mtalk{display:none}
   .app.talking .mcard{display:none}
-  #talkDlg{inset:auto 8px 8px 8px;width:auto;max-height:62dvh;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+  #talkDlg{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62dvh;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
   .tdlg{padding:12px 14px 14px;gap:8px}
   .tdlg h2{font-size:19px}
-  .tkintro{font-size:13px}
-  .tdlg{max-height:62dvh}
   .tkheard{max-height:5.5em}
-  .tktype{flex-direction:column;align-items:stretch}
   #talkDlg.live .tkintro,#talkDlg.live .tktips,#talkDlg.live .note,#talkDlg.rec .tktype{display:none}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
@@ -371,7 +372,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <header class="bar">
   <button class="btn go" id="tourBtn" data-i18n="getStarted">✓ Get started</button>
   <label class="exbox" id="exBox"><input type="checkbox" id="exampleToggle"><span><span class="hide-m" data-i18n="showExample">Show Example</span><span class="show-m" data-i18n="exampleShort">Example</span></span></label>
-  <button class="btn talkbtn" id="talkBtn" data-i18n="talkBtn">🎙 Talk to me</button>
+  <button class="btn talkbtn" id="talkBtn" aria-pressed="false" data-i18n="talkBtn">🎙 Talk to me</button>
   <div class="spacer"></div>
   <div class="group"><span class="glabel" data-i18n="outputFormat">Output format</span>
     <div class="seg fmt" id="fmtSeg" role="group" aria-label="Output format" data-i18n-aria="outputFormat">
@@ -542,17 +543,15 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
     <div class="dlghead"><h2 id="tkTitle" data-i18n="talkTitle">Talk to me</h2><button class="x" id="tkClose" aria-label="Close" data-i18n-aria="close">×</button></div>
     <p class="tkintro" data-i18n="talkIntro"></p>
     <p class="tktips" data-i18n="talkTips"></p>
-    <div class="tkrec">
-      <button class="tkmic" id="tkMic" aria-pressed="false"><span class="tkdot" aria-hidden="true"></span><span id="tkMicLabel"></span></button>
-      <div class="tktime"><span><b id="tkTime">0:00</b> / <span id="tkMaxT">3:00</span></span><span class="cbar"><i id="tkBar"></i></span></div>
-    </div>
+    <button class="tkmic" id="tkMic" aria-pressed="false"><span class="tkdot" aria-hidden="true"></span><span id="tkMicLabel"></span></button>
+    <div class="tktime"><span><b id="tkTime">0:00</b> / <span id="tkMaxT">3:00</span></span><span class="cbar"><i id="tkBar"></i></span></div>
     <p class="tklimit"><span id="tkLimit"></span> · <button type="button" class="link" id="tkUpload" data-i18n="talkUpload"></button></p>
     <input type="file" id="tkFile" accept="audio/*,.m4a,.mp3,.wav,.ogg,.oga,.opus,.webm,.aac,.flac,.amr,.3gp" class="sr" tabindex="-1">
     <p class="cstatus" id="tkStatus" aria-live="polite"></p>
     <div class="tkheard" id="tkHeard" hidden><b data-i18n="talkYouSaid"></b><span id="tkHeardText"></span> <i id="tkInterim"></i></div>
     <ol class="tkfeed" id="tkFeed" aria-live="polite"></ol>
-    <div class="tktype"><textarea id="tkText" rows="2" maxlength="6000" data-i18n-ph="talkTypePh"></textarea><button class="btn primary" id="tkFill" data-i18n="talkFill"></button></div>
-    <div class="row"><button class="btn" id="tkUndo" data-i18n="talkUndo" disabled></button><span class="spacer" style="flex:1"></span><button class="btn go" id="tkDone" data-i18n="done"></button></div>
+    <div class="tktype"><textarea id="tkText" rows="2" maxlength="6000" data-i18n-ph="talkTypePh"></textarea><button class="btn" id="tkFill" data-i18n="talkFill"></button></div>
+    <div class="tkbtns"><button class="btn" id="tkUndo" data-i18n="talkUndo" disabled></button><button class="btn go" id="tkDone" data-i18n="done"></button></div>
     <p class="note" data-i18n="talkPrivacy"></p>
   </div>
 </dialog>
@@ -578,7 +577,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.30';
+const APP_VERSION = 'v1.31';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
 // ---------- languages ----------
 // All words shown to people live in I18N (one block per language). t('key') picks the current language.
@@ -768,6 +767,7 @@ const I18N = {
     "talkListening": "Listening… speak now",
     "talkWorking": "Turning your voice into text…",
     "talkThinking": "Filling in your wheel…",
+    "talkTidying": "Tidying up your wheel…",
     "talkDone": "Done! Here’s what I added:",
     "talkNothing": "I couldn’t find any goals, steps or feelings in that. Try saying which part of your life you mean, for example “For health, my goal is…”",
     "talkNoSound": "I didn’t hear anything. Check your microphone and try again.",
@@ -992,6 +992,7 @@ const I18N = {
     "talkListening": "Te escucho… habla ahora",
     "talkWorking": "Pasando tu voz a texto…",
     "talkThinking": "Rellenando tu rueda…",
+    "talkTidying": "Ordenando tu rueda…",
     "talkDone": "¡Listo! Esto es lo que he añadido:",
     "talkNothing": "No he encontrado metas, pasos ni emociones en eso. Prueba a decir de qué parte de tu vida hablas, por ejemplo «Para la salud, mi meta es…»",
     "talkNoSound": "No he oído nada. Revisa tu micrófono y vuelve a intentarlo.",
@@ -1216,6 +1217,7 @@ const I18N = {
     "talkListening": "Je t’écoute… parle maintenant",
     "talkWorking": "Je transforme ta voix en texte…",
     "talkThinking": "Je remplis ta roue…",
+    "talkTidying": "Je mets ta roue au propre…",
     "talkDone": "C’est fait ! Voici ce que j’ai ajouté :",
     "talkNothing": "Je n’ai trouvé aucun objectif, aucune étape ni aucun ressenti là-dedans. Essaie de dire de quelle partie de ta vie tu parles, par exemple « Pour la santé, mon objectif est… »",
     "talkNoSound": "Je n’ai rien entendu. Vérifie ton micro et réessaie.",
@@ -1440,6 +1442,7 @@ const I18N = {
     "talkListening": "A ouvir… podes falar",
     "talkWorking": "A transformar a tua voz em texto…",
     "talkThinking": "A preencher a tua roda…",
+    "talkTidying": "A arrumar a tua roda…",
     "talkDone": "Já está! Acrescentei isto:",
     "talkNothing": "Não encontrei objetivos, passos nem sentimentos no que disseste. Experimenta dizer de que parte da tua vida estás a falar, por exemplo “Na saúde, o meu objetivo é…”",
     "talkNoSound": "Não ouvi nada. Verifica o teu microfone e tenta outra vez.",
@@ -1664,6 +1667,7 @@ const I18N = {
     "talkListening": "Ακούω… μίλα τώρα",
     "talkWorking": "Κάνω τη φωνή σου κείμενο…",
     "talkThinking": "Συμπληρώνω τον τροχό σου…",
+    "talkTidying": "Τακτοποιώ τον τροχό σου…",
     "talkDone": "Έτοιμο! Αυτά πρόσθεσα:",
     "talkNothing": "Δεν βρήκα στόχους, βήματα ή συναισθήματα σε αυτό. Δοκίμασε να πεις ποιον τομέα της ζωής σου εννοείς, για παράδειγμα «Στην υγεία, ο στόχος μου είναι…»",
     "talkNoSound": "Δεν άκουσα τίποτα. Έλεγξε το μικρόφωνό σου και δοκίμασε ξανά.",
@@ -3027,16 +3031,22 @@ cDownload.addEventListener('click',()=>{
 });
 
 // ---------- talk to me: voice notes fill in the wheel as you speak ----------
+// How it works: the microphone is recorded in short pieces, cut at natural pauses. Each piece is turned into text by
+// Whisper (free Cloudflare helper) and put on the wheel straight away. When you press Stop, the helper reads the whole
+// voice note again in one go (corrections included) and tidies up what it wrote. On computers the browser's own speech
+// recognition shows a live caption while you talk, and is the backup if the helper can't turn speech into text.
 const TALK_MAX_SEC = 180, TALK_MAX_MB = 15;
 const talkDlg=$('#talkDlg'), tkMic=$('#tkMic'), tkStatus=$('#tkStatus'), tkFeed=$('#tkFeed'), tkText=$('#tkText');
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const talk = {on:false, mode:null, sec:0, timer:0, rec:null, stream:null, mr:null, ac:null, poll:0, pending:'', flushT:0,
-  queue:Promise.resolve(), busy:0, undo:[], last:null, context:'', msg:null, heardAny:false, noSR:false, helperFails:0, warnedSimple:false};
+const talk = {on:false, sec:0, timer:0, rec:null, stream:null, mr:null, ac:null, an:null, poll:0, seg:null, floor:.01,
+  queue:Promise.resolve(), busy:0, busyKind:'', undo:[], last:null, msg:null, heardAny:false, helperFails:0, sttFails:0, warnedSimple:false,
+  recSnap:null, recText:'', recUndo:0, recDirty:false, caption:'', interim:'', segN:0, pendingCap:{}};
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const RING_TAB = {goals:'tabGoals', steps:'tabSteps', feel:'tabFeel'};
 const normTxt = s => String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const splitItems = s => String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const cleanItem = s => { let x=String(s||'').replace(/^[\s\-•*·–]+/,'').replace(/[.。;,\s]+$/,'').trim().slice(0,140); return x ? x[0].toLocaleUpperCase(locale())+x.slice(1) : ''; };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 
 function talkTexts(){
   $('#tkLimit').textContent=t('talkLimit',{m:TALK_MAX_SEC/60});
@@ -3048,44 +3058,59 @@ function talkSay(msg, kind, key){ talk.msg = msg ? {msg, kind:kind||'', key} : n
 function talkStatus(){
   let msg='', kind='';
   if(talk.msg){ msg=talk.msg.msg; kind=talk.msg.kind; }
-  else if(talk.busy) msg=t(talk.busyKind==='transcribe' ? 'talkWorking' : 'talkThinking');
-  else if(talk.on) msg=t(talk.mode==='seg' ? 'talkLiveSlow' : 'talkListening');
+  else if(talk.busy) msg=t({transcribe:'talkWorking', tidy:'talkTidying'}[talk.busyKind] || 'talkThinking');
+  else if(talk.on) msg=t('talkListening');
   tkStatus.textContent=msg; tkStatus.className='cstatus'+(kind ? ' '+kind : '');
 }
 function talkFeedAdd(html, cls){
   const li=document.createElement('li'); li.className='fresh'+(cls?' '+cls:''); li.innerHTML=html; tkFeed.prepend(li);
   while(tkFeed.children.length>40) tkFeed.lastChild.remove();
-  syncLive();
-  setTimeout(()=>li.classList.remove('fresh'),600);
+  syncLive(); setTimeout(()=>li.classList.remove('fresh'),600);
 }
-const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 
+// ----- opening and closing (the button opens and closes the panel) -----
 function openTalk(){
+  if(talkDlg.open){ talkClose(); return; }
   if(exampleOn){ toast(t(mqMobile.matches ? 'toastExampleEditMobile' : 'toastExampleEdit')); return; }
   closeMenus(); closePop(); if(dlg.open) dlg.close();
-  talk.helperFails=0;
+  talk.helperFails=0; talk.sttFails=0;
   if(mqMobile.matches){ document.activeElement && document.activeElement.blur && document.activeElement.blur(); setMView('fill'); }
   appEl.classList.add('talking'); syncLive();
-  talkTexts(); talkDlg.show(); sheetPad(); requestAnimationFrame(relayout);
+  talkTexts(); talkDlg.show(); $('#talkBtn').setAttribute('aria-pressed','true');
+  placeTalk(); if(mqMobile.matches) requestAnimationFrame(relayout);
   tkMic.focus();
 }
 function talkClose(){
   if(talk.on) talkStop();
-  talkFlush();
   if(talkDlg.open) talkDlg.close();
-  appEl.classList.remove('talking'); appEl.style.paddingBottom='';
-  if(mqMobile.matches) select(sel.area, sel.ring||'goals', false);
-  requestAnimationFrame(relayout);
+  appEl.classList.remove('talking'); appEl.style.paddingBottom=''; $('#talkBtn').setAttribute('aria-pressed','false');
+  if(mqMobile.matches){ select(sel.area, sel.ring||'goals', false); requestAnimationFrame(relayout); }
 }
-// phones: keep the close-up wheel visible above the talk panel
-function sheetPad(){ if(!mqMobile.matches || !talkDlg.open){ appEl.style.paddingBottom=''; return; } appEl.style.paddingBottom=(talkDlg.offsetHeight+16)+'px'; }
-new ResizeObserver(()=>{ if(talkDlg.open){ const before=appEl.style.paddingBottom; sheetPad(); if(appEl.style.paddingBottom!==before) requestAnimationFrame(relayout); } }).observe(talkDlg);
+// Computers: the panel sits exactly where the editing panel is, so the poster never moves or changes size.
+// Phones: it sits at the bottom and the close-up wheel shrinks to stay visible above it.
+function placeTalk(){
+  if(!talkDlg.open) return;
+  if(mqMobile.matches){
+    talkDlg.style.left=talkDlg.style.top=talkDlg.style.width=talkDlg.style.maxHeight='';
+    const pad=(talkDlg.offsetHeight+16)+'px'; if(appEl.style.paddingBottom!==pad){ appEl.style.paddingBottom=pad; requestAnimationFrame(relayout); }
+    return;
+  }
+  appEl.style.paddingBottom='';
+  const ar=appEl.getBoundingClientRect(), er=editor.hidden ? null : editor.getBoundingClientRect();
+  const w=er && er.width ? er.width : 340, left=er && er.width ? er.left : ar.right-16-w, maxH=ar.height-32;
+  talkDlg.style.width=w+'px'; talkDlg.style.left=left+'px'; talkDlg.style.maxHeight=maxH+'px';
+  const h=Math.min(talkDlg.offsetHeight,maxH);
+  talkDlg.style.top=Math.max(ar.top+16, ar.top+(ar.height-h)/2)+'px';
+}
+new ResizeObserver(placeTalk).observe(talkDlg);
+window.addEventListener('resize',()=>requestAnimationFrame(placeTalk));
+mqMobile.addEventListener('change',()=>requestAnimationFrame(placeTalk));
 $('#talkBtn').addEventListener('click',openTalk);
 $('#mTalkBtn').addEventListener('click',openTalk);
 $('#tkClose').addEventListener('click',talkClose);
 $('#tkDone').addEventListener('click',talkClose);
 talkDlg.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); talkClose(); } });
-talkDlg.addEventListener('close',()=>{ if(talk.on) talkStop(); appEl.classList.remove('talking'); appEl.style.paddingBottom=''; });
+talkDlg.addEventListener('close',()=>{ if(talk.on) talkStop(); appEl.classList.remove('talking'); appEl.style.paddingBottom=''; $('#talkBtn').setAttribute('aria-pressed','false'); });
 
 // ----- recording -----
 tkMic.addEventListener('click',()=>{ talk.on ? talkStop() : talkStart(); });
@@ -3099,92 +3124,84 @@ function talkTick(){
 }
 async function talkStart(){
   if(talk.on || exampleOn) return;
-  talk.on=true; talk.sec=0; talk.heardAny=false; talk.msg=null;
-  $('#tkHeardText').textContent=''; $('#tkInterim').textContent=''; $('#tkHeard').hidden=true;
-  syncMic(); talkTick();
-  clearInterval(talk.timer); talk.timer=setInterval(()=>{ talk.sec++; talkTick(); },1000);
-  if(SpeechRec && !talk.noSR) startSR(); else await startSeg();
+  if(!navigator.mediaDevices || !window.MediaRecorder){ talkSay(t('talkNoMic'),'err'); return; }
+  talk.msg=null; talk.on=true; syncMic();
+  try{ talk.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+  catch(e){ talk.on=false; syncMic(); talkSay(t('talkNoMic'),'err'); return; }
+  if(!talk.on){ stopStream(); return; }
+  talk.sec=0; talk.heardAny=false; talk.recSnap=talkSnap(); talk.recText=''; talk.recUndo=talk.undo.length; talk.recDirty=false;
+  talk.caption=''; talk.interim=''; talk.pendingCap={}; talk.floor=.01;
+  tkFeed.querySelectorAll('li.draft').forEach(li=>li.classList.remove('draft'));
+  $('#tkHeardText').textContent=''; renderCaption();
+  talkTick(); clearInterval(talk.timer); talk.timer=setInterval(()=>{ talk.sec++; talkTick(); },1000);
+  try{ const AC=window.AudioContext||window.webkitAudioContext; talk.ac=new AC(); const an=talk.ac.createAnalyser(); an.fftSize=1024;
+    talk.ac.createMediaStreamSource(talk.stream).connect(an); talk.an=an; talk.buf=new Uint8Array(an.fftSize); }catch(e){ talk.an=null; }
+  newSegment(); clearInterval(talk.poll); talk.poll=setInterval(segPoll,100);
+  if(SpeechRec && !mqMobile.matches) startCaption();   // live caption on computers only (phones can't share the microphone)
 }
 function talkStop(){
   if(!talk.on) return;
-  talk.on=false; clearInterval(talk.timer);
+  talk.on=false; clearInterval(talk.timer); clearInterval(talk.poll);
   if(talk.msg && talk.msg.key==='left') talkSay(null);
-  if(talk.mode==='sr' && talk.rec){ try{ talk.rec.stop(); }catch(e){} }
-  if(talk.mode==='seg') stopSeg();
+  if(talk.rec){ try{ talk.rec.stop(); }catch(e){} }
+  const mr=talk.mr; talk.mr=null;
+  if(mr && mr.state!=='inactive'){ mr.addEventListener('stop',()=>{ stopStream(); enqueue(tidyUp); }); try{ mr.stop(); }catch(e){ stopStream(); enqueue(tidyUp); } }
+  else { stopStream(); enqueue(tidyUp); }
   syncMic();
-  setTimeout(()=>{ talkFlush(); if(!talk.heardAny && !talk.busy && !talk.msg) talkSay(t('talkNoSound'),'warn'); },talk.mode==='seg' ? 2500 : 1200);
 }
-function showHeard(final, interim){
-  const box=$('#tkHeard'), txt=$('#tkHeardText');
-  if(final) txt.textContent=(txt.textContent ? txt.textContent+' ' : '')+final;
-  if(interim!==undefined) $('#tkInterim').textContent=interim;
-  box.hidden=!(txt.textContent || $('#tkInterim').textContent); box.scrollTop=box.scrollHeight;
+function stopStream(){
+  if(talk.stream){ talk.stream.getTracks().forEach(tr=>tr.stop()); talk.stream=null; }
+  if(talk.ac){ try{ talk.ac.close(); }catch(e){} talk.ac=null; talk.an=null; }
 }
-// Live text from the browser's own speech recognition (Chrome, Edge, Safari)
-function startSR(){
-  talk.mode='sr'; talk.srErr=null;
-  const r=new SpeechRec(); talk.rec=r;
-  r.lang=(LANGS.find(l=>l[0]===lang)||[])[2]||'en-GB'; r.continuous=true; r.interimResults=true;
-  r.onresult=e=>{ let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){ const res=e.results[i], txt=res[0].transcript;
-      if(res.isFinal) heard(txt); else interim+=txt; }
-    showHeard('', interim); };
-  r.onerror=e=>{ talk.srErr=e.error; };
-  r.onend=()=>{
-    if(talk.rec!==r) return;
-    if(!talk.on){ talk.rec=null; showHeard('', ''); talkFlush(); return; }
-    const err=talk.srErr; talk.srErr=null;
-    if(err==='not-allowed' || err==='audio-capture'){ talk.rec=null; talkStop(); talkSay(t('talkNoMic'),'err'); return; }
-    if(err==='network' || err==='service-not-allowed' || err==='language-not-supported'){ talk.rec=null; talk.noSR=true; startSeg(); return; }
-    try{ r.start(); }catch(e){ talk.rec=null; talk.noSR=true; startSeg(); }
-  };
-  try{ r.start(); }catch(e){ talk.rec=null; talk.noSR=true; startSeg(); }
-}
-function heard(txt){
-  txt=String(txt||'').trim(); if(!txt) return;
-  talk.heardAny=true; if(talk.msg && talk.msg.msg===t('talkNoSound')) talkSay(null);
-  showHeard(txt);
-  talk.pending=(talk.pending ? talk.pending+' ' : '')+txt;
-  clearTimeout(talk.flushT);
-  talk.flushT=setTimeout(talkFlush, talk.pending.length>220 ? 0 : 900);
-}
-function talkFlush(){ clearTimeout(talk.flushT); const chunk=talk.pending.trim(); talk.pending=''; if(chunk) enqueue(()=>interpretAndApply(chunk)); }
 function enqueue(job){ talk.queue=talk.queue.then(job).catch(e=>{ console.warn('talk',e); }); return talk.queue; }
 
-// No live recognition (Firefox), or it failed: record short pieces, split at pauses, and turn each into text online
-async function startSeg(){
-  talk.mode='seg'; talkStatus();
-  if(!navigator.mediaDevices || !window.MediaRecorder){ talkStop(); talkSay(t('talkNoMic'),'err'); return; }
-  try{ talk.stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ talk.on=false; clearInterval(talk.timer); syncMic(); talkSay(t('talkNoMic'),'err'); return; }
-  if(!talk.on){ stopSeg(); return; }
-  try{ const AC=window.AudioContext||window.webkitAudioContext; talk.ac=new AC(); const an=talk.ac.createAnalyser(); an.fftSize=1024;
-    talk.ac.createMediaStreamSource(talk.stream).connect(an); talk.an=an; talk.buf=new Uint8Array(an.fftSize); }catch(e){ talk.an=null; }
-  newSegment();
-  clearInterval(talk.poll); talk.poll=setInterval(segPoll,150);
-}
+// Pieces are cut where you pause, so each one is a whole thought
 function newSegment(){
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))||'';
   let mr; try{ mr=new MediaRecorder(talk.stream, mime ? {mimeType:mime} : undefined); }catch(e){ mr=new MediaRecorder(talk.stream); }
-  const parts=[], voiced={v:!talk.an};
+  const parts=[], seg={start:Date.now(), quietSince:Date.now(), voiced:!talk.an, id:++talk.segN};
   mr.ondataavailable=e=>{ if(e.data && e.data.size) parts.push(e.data); };
-  mr.onstop=()=>{ if(!voiced.v || !parts.length) return; const blob=new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}); enqueue(()=>transcribeAndApply(blob,true)); };
-  talk.mr=mr; talk.seg={start:Date.now(), quietSince:Date.now(), voiced}; mr.start();
+  mr.onstop=()=>{
+    const cap=talk.caption.trim(); talk.caption='';
+    if((!seg.voiced && !cap) || !parts.length){ renderCaption(); return; }   // the live caption also counts as hearing someone
+    if(cap) talk.pendingCap[seg.id]=cap; renderCaption();
+    const blob=new Blob(parts,{type:mr.mimeType||mime||'audio/webm'});
+    enqueue(()=>livePiece(blob, seg.id, cap));
+  };
+  talk.mr=mr; talk.seg=seg; mr.start();
 }
 function segPoll(){
   if(!talk.mr || !talk.seg) return;
   const now=Date.now(), sg=talk.seg;
-  if(talk.an){ talk.an.getByteTimeDomainData(talk.buf); let sum=0; for(const v of talk.buf){ const d=(v-128)/128; sum+=d*d; }
-    if(Math.sqrt(sum/talk.buf.length)>.035){ sg.voiced.v=true; sg.quietSince=now; } }
+  if(talk.an){
+    talk.an.getByteTimeDomainData(talk.buf); let sum=0; for(const v of talk.buf){ const d=(v-128)/128; sum+=d*d; }
+    const rms=Math.sqrt(sum/talk.buf.length);
+    talk.floor = rms<talk.floor ? rms : talk.floor+(rms-talk.floor)*.002;           // background noise level
+    if(rms>Math.max(.008, talk.floor*2.5)){ sg.voiced=true; sg.quietSince=now; }
+  }
   const age=now-sg.start, quiet=now-sg.quietSince;
-  if((sg.voiced.v && ((age>4000 && quiet>900) || age>20000)) || (!sg.voiced.v && age>20000)){ try{ talk.mr.stop(); }catch(e){} if(talk.on) newSegment(); }
+  if((sg.voiced && ((age>2500 && quiet>1100) || age>25000)) || (!sg.voiced && age>15000)){
+    const old=talk.mr; talk.mr=null; try{ old.stop(); }catch(e){} if(talk.on) newSegment();
+  }
 }
-function stopSeg(){
-  clearInterval(talk.poll);
-  if(talk.mr && talk.mr.state!=='inactive'){ try{ talk.mr.stop(); }catch(e){} }
-  talk.mr=null; talk.seg=null;
-  if(talk.stream){ talk.stream.getTracks().forEach(tr=>tr.stop()); talk.stream=null; }
-  if(talk.ac){ try{ talk.ac.close(); }catch(e){} talk.ac=null; }
+// Live caption from the browser (computers only)
+function startCaption(){
+  const r=new SpeechRec(); talk.rec=r;
+  r.lang=(LANGS.find(l=>l[0]===lang)||[])[2]||'en-GB'; r.continuous=true; r.interimResults=true;
+  r.onresult=e=>{ let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){ const res=e.results[i]; if(res.isFinal) talk.caption+=' '+res[0].transcript; else interim+=res[0].transcript; }
+    talk.interim=interim; renderCaption(); };
+  r.onerror=e=>{ if(e.error==='not-allowed' || e.error==='service-not-allowed' || e.error==='network') talk.rec=null; };
+  r.onend=()=>{ if(talk.rec===r && talk.on){ try{ r.start(); }catch(e){ talk.rec=null; } } else if(talk.rec===r) talk.rec=null; talk.interim=''; renderCaption(); };
+  try{ r.start(); }catch(e){ talk.rec=null; }
+}
+function renderCaption(){
+  const grey=[...Object.values(talk.pendingCap), talk.caption, talk.interim].map(s=>s.trim()).filter(Boolean).join(' ');
+  $('#tkInterim').textContent=grey;
+  const box=$('#tkHeard'); box.hidden=!($('#tkHeardText').textContent || grey); box.scrollTop=box.scrollHeight;
+}
+function showHeard(txt){
+  const el=$('#tkHeardText'); el.textContent=(el.textContent ? el.textContent+' ' : '')+txt; renderCaption();
 }
 
 // ----- the online helper (our free Cloudflare Worker) -----
@@ -3197,45 +3214,66 @@ async function helperFetch(path, opts, ms){
     return j;
   } finally { clearTimeout(timer); }
 }
-async function transcribeAndApply(blob, live){
+// words that help Whisper spell things right: the life areas and the last thing said
+function sttHint(){ return (state.areas.map(a=>a.name).join(', ')+'. '+talk.recText.slice(-240)).slice(0,400); }
+async function speechToText(blob){
+  const q='transcribe?lang='+lang+'&prompt='+encodeURIComponent(sttHint());
+  const j=await helperFetch(q, {method:'POST', body:blob, headers:{'Content-Type':blob.type||'audio/webm'}}, 90000);
+  return String(j.text||'').trim();
+}
+const wheelForHelper = s => ({title:s.title, name:s.name, areas:s.areas.filter((a,i)=>!(s.rm||[]).includes(i)).map(a=>({name:a.name, goals:a.goals, steps:a.steps, feel:a.feel}))});
+async function askHelper(body, ms){
+  if(talk.helperFails>=2) throw new Error('helper down');
+  try{ const j=await helperFetch('interpret', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({lang, maxAreas:MAX_AREAS}, body))}, ms||45000); talk.helperFails=0; return j; }
+  catch(e){ talk.helperFails++; throw e; }
+}
+// one piece of live speech
+async function livePiece(blob, id, caption){
   talk.busy++; talk.busyKind='transcribe'; talkStatus();
   let text='';
-  try{ const j=await helperFetch('transcribe?lang='+lang, {method:'POST', body:blob, headers:{'Content-Type':blob.type||'audio/webm'}}, 90000); text=String(j.text||'').trim(); }
-  catch(e){ talk.busy--; talkSay(t('talkNoService'),'err'); return; }
-  talk.busy--; talkStatus();
-  if(!text){ if(!live) talkSay(t('talkNoSound'),'warn'); return; }
+  try{ if(talk.sttFails>=2) throw new Error('down'); text=await speechToText(blob); talk.sttFails=0; }
+  catch(e){ talk.sttFails++; text=caption||''; if(!text){ talk.busy--; delete talk.pendingCap[id]; renderCaption(); talkSay(t('talkNoService'),'err'); return; } }
+  delete talk.pendingCap[id];
+  if(!text || /^[\s.…,!?-]*$/.test(text)){ talk.busy--; renderCaption(); talkStatus(); return; }
   talk.heardAny=true; showHeard(text);
-  await interpretAndApply(text, !live);
-}
-async function interpretAndApply(text, explicit){
-  talk.busy++; talk.busyKind='think'; talkStatus();
-  let res=null, simple=false;
-  try{
-    if(talk.helperFails>=2) throw new Error('helper down');
-    res=await helperFetch('interpret', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
-      lang, text, before:talk.context, last:talk.last, maxAreas:MAX_AREAS,
-      wheel:{title:state.title, name:state.name, areas:state.areas.map(a=>({name:a.name, goals:a.goals, steps:a.steps, feel:a.feel}))}})}, 45000);
-    if(!res || !Array.isArray(res.ops)) throw new Error('bad answer');
-    talk.helperFails=0;
-  }catch(e){ talk.helperFails++; res=localInterpret(text); simple=true; }
+  const before=talk.recText; talk.recText=(talk.recText+' '+text).trim();
+  talk.busyKind='think'; talkStatus();
+  let res, simple=false;
+  try{ res=await askHelper({text, before:before.slice(-800), last:talk.last, wheel:wheelForHelper({title:state.title, name:state.name, areas:state.areas})});
+    if(!Array.isArray(res.ops)) throw new Error('bad answer'); }
+  catch(e){ res=localInterpret(text); simple=true; }
   talk.busy--;
-  applyOps(res, explicit);
-  talk.context=(talk.context+' '+text).slice(-600);
-  if(simple && !talk.warnedSimple){ talk.warnedSimple=true; talkSay(t('talkSimple'),'warn'); }
+  applyOps(res, false, 'draft');
+  if(simple) warnSimple();
+  talkStatus();
+}
+function warnSimple(){ if(!talk.warnedSimple){ talk.warnedSimple=true; talkSay(t('talkSimple'),'warn'); } }
+// when you press Stop: read the whole voice note again and tidy up
+async function tidyUp(){
+  if(!talk.heardAny){ if(!talk.msg) talkSay(t('talkNoSound'),'warn'); return; }
+  if(talk.recDirty || !talk.recText.trim() || talk.helperFails>=2) return;
+  talk.busy++; talk.busyKind='tidy'; talkStatus();
+  let res=null;
+  try{ res=await askHelper({mode:'final', text:talk.recText, wheel:wheelForHelper(talk.recSnap)}, 60000); }catch(e){ res=null; }
+  talk.busy--;
+  if(res && Array.isArray(res.areas)){   // an older helper answers with live steps instead: then the live result stays
+    talk.undo.length=talk.recUndo;
+    applyFinal(res, talk.recSnap, true);
+  }
   talkStatus();
 }
 
-// ----- applying changes (one undo step per bit of speech) -----
+// ----- applying changes (one undo step per piece, or per voice note once tidied) -----
 function talkSnap(){ return {title:state.title, name:state.name, areas:allAreas.map(a=>Object.assign({},a)), rm:allAreas.map((a,i)=>removed.has(a)?i:-1).filter(i=>i>=0), sel:Object.assign({},sel)}; }
-function talkRestore(sn){
+function talkRestore(sn, quiet){
   state.title=sn.title; state.name=sn.name;
   allAreas=sn.areas.map(a=>Object.assign({},a)); removed=new Set(sn.rm.map(i=>allAreas[i]));
   state.areas=allAreas.filter(a=>!removed.has(a)); syncRemoved(); persist();
-  const n=state.areas.length; talkShow(Math.min(sn.sel.area===null ? 0 : sn.sel.area, n-1), sn.sel.ring||'goals');
+  if(!quiet){ const n=state.areas.length; talkShow(Math.min(sn.sel.area===null ? 0 : sn.sel.area, n-1), sn.sel.ring||'goals'); }
 }
 function talkUndo(){
   if(!talk.undo.length){ talkSay(t('talkNothingToUndo')); return false; }
-  talkRestore(talk.undo.pop()); talk.last=null;
+  talkRestore(talk.undo.pop()); talk.last=null; if(talk.on) talk.recDirty=true;
   $('#tkUndo').disabled=!talk.undo.length;
   talkFeedAdd(`<span>↶ ${esc(t('talkUndone'))}</span>`);
   return true;
@@ -3268,7 +3306,7 @@ function matchItem(items, text){
   return best;
 }
 const RING_ALIAS = {goal:'goals', goals:'goals', step:'steps', steps:'steps', feel:'feel', feeling:'feel', feelings:'feel', name:'name', area:'name'};
-function applyOps(res, explicit){
+function applyOps(res, explicit, cls){
   const ops=(Array.isArray(res.ops) ? res.ops : []).filter(o=>o && typeof o==='object');
   for(const o of ops) if(String(o.op).toLowerCase()==='undo') talkUndo();
   const snap=talkSnap(), feed=[], full=new Set(), notFound=[], touched=[]; let lastShow=null;
@@ -3292,7 +3330,7 @@ function applyOps(res, explicit){
     const items=splitItems(a[ring]);
     if(op==='add'){
       const lines=text.split('\n').map(cleanItem).filter(Boolean); let added=false;
-      for(const x of lines){ if(matchItem(items,x)>=0 && items.some(y=>normTxt(y)===normTxt(x))) continue; items.push(x); added=true; feed.push({a, ring, verb:'talkAdded', text:x}); talk.last={area:a.name, ring, text:x}; }
+      for(const x of lines){ if(items.some(y=>normTxt(y)===normTxt(x))) continue; items.push(x); added=true; feed.push({a, ring, verb:'talkAdded', text:x}); talk.last={area:a.name, ring, text:x}; }
       if(!added) continue;
       a[ring]=items.join('\n');
     } else if(op==='set'){
@@ -3308,28 +3346,64 @@ function applyOps(res, explicit){
   const title=res.title ? cleanItem(res.title).slice(0,80) : '', name=res.name ? String(res.name).trim().slice(0,60) : '';
   if(title && title!==state.title){ state.title=title; feed.push({verb:'talkChanged', what:t('popTitle'), text:title}); }
   if(name && name!==state.name){ state.name=name; feed.push({verb:'talkChanged', what:t('popSigned'), text:name}); }
+  if(feed.length){ talk.undo.push(snap); if(talk.undo.length>30) talk.undo.shift(); }
+  talkReport({feed, full, notFound, touched, lastShow, cls});
+  if(!feed.length && !full.size && !notFound.length && !ops.some(o=>String(o.op).toLowerCase()==='undo') && explicit) talkSay(t('talkNothing'),'warn');
+}
+// a whole voice note (or typed text): the helper gives the final contents of each area it talked about
+function applyFinal(res, base, fromRecording){
+  talkRestore(base, true);
+  const full=new Set(), touched=[]; let lastShow=null;
+  const list = v => v==null ? null : (Array.isArray(v) ? v : String(v).split('\n')).map(cleanItem).filter(Boolean).filter((x,k,arr)=>arr.findIndex(y=>normTxt(y)===normTxt(x))===k);
+  for(const e of (res.areas||[])){
+    if(!e || typeof e!=='object' || !String(e.area||'').trim()) continue;
+    let i=findArea(e.area); if(i<0){ i=addArea(e.area); if(i<0){ full.add(cleanItem(e.area)); continue; } }
+    const a=state.areas[i];
+    for(const ring of RING_ORDER){ const v=list(e[ring]); if(v===null) continue; const val=v.join('\n'); if(val!==a[ring]){ a[ring]=val; touched.push([a,ring]); lastShow={i, ring}; } }
+  }
+  const title=res.title ? cleanItem(res.title).slice(0,80) : '', name=res.name ? String(res.name).trim().slice(0,60) : '';
+  if(title) state.title=title; if(name) state.name=name;
+  // what changed compared with before (colours identify each area)
+  const feed=[], old=new Map(base.areas.map(a=>[a.c,a]));
+  for(const a of state.areas){
+    const o=old.get(a.c);
+    if(!o) feed.push({a, verb:'talkAdded', what:t('talkNewSection'), text:a.name});
+    for(const ring of RING_ORDER){
+      const was=splitItems(o ? o[ring] : ''), now=splitItems(a[ring]);
+      now.filter(x=>!was.some(y=>normTxt(y)===normTxt(x))).forEach(x=>feed.push({a, ring, verb:'talkAdded', text:x}));
+      was.filter(x=>!now.some(y=>normTxt(y)===normTxt(x))).forEach(x=>feed.push({a, ring, verb:'talkDeleted', text:x}));
+    }
+  }
+  if(state.title!==base.title) feed.push({verb:'talkChanged', what:t('popTitle'), text:state.title});
+  if(state.name!==base.name) feed.push({verb:'talkChanged', what:t('popSigned'), text:state.name});
+  if(fromRecording) tkFeed.querySelectorAll('li.draft').forEach(li=>li.remove());
+  if(feed.length){ talk.undo.push(base); if(talk.undo.length>30) talk.undo.shift(); }
+  if(feed.length) talk.last={area:feed[feed.length-1].a ? feed[feed.length-1].a.name : '', ring:feed[feed.length-1].ring||'goals', text:feed[feed.length-1].text};
+  talkReport({feed, full, notFound:[], touched, lastShow});
+  if(!feed.length && !full.size){ if(fromRecording){ syncRemoved(); relayout(); } else talkSay(t('talkNothing'),'warn'); }
+}
+// show the changes in the list, light them up on the wheel, and say if anything didn't fit
+function talkReport({feed, full, notFound, touched, lastShow, cls}){
+  $('#tkUndo').disabled=!talk.undo.length;
   if(feed.length){
-    talk.undo.push(snap); if(talk.undo.length>30) talk.undo.shift();
-    $('#tkUndo').disabled=false; persist();
+    persist();
     for(const f of feed.slice().reverse()){
       const sw=f.a ? `<span class="sw" style="background:${PALETTE[f.a.c]}"></span>` : '<span class="sw"></span>';
       const where=f.what || (f.a ? f.a.name+(f.ring ? ' · '+t(RING_TAB[f.ring]) : '') : '');
-      talkFeedAdd(`${sw}<span><b>${esc(t(f.verb))}</b> · ${esc(where)}: ${esc(f.text)}</span>`);
+      talkFeedAdd(`${sw}<span><b>${esc(t(f.verb))}</b> · ${esc(where)}: ${esc(f.text)}</span>`, cls);
     }
     if(lastShow) talkShow(lastShow.i, lastShow.ring); else { syncRemoved(); relayout(); }
   }
-  // tell the person about anything that did not fit
   const notes=[];
   if(full.size) notes.push(t('talkWheelFull',{n:MAX_AREAS, list:[...full].join(', ')}));
   if(touched.length){
     const W=state.preview==='phone' ? 1080 : 1920, H=state.preview==='phone' ? 2340 : 1080, c=document.createElement('canvas'); c.width=W; c.height=H;
     const fits=drawLayout(c.getContext('2d'),W,H,state.preview,false).fits||{}, long=[];
-    for(const [a,ring] of touched){ const i=state.areas.indexOf(a), f=fits[i+':'+ring], label=a.name+' · '+t(RING_TAB[ring]); if(f && f.truncated && !long.includes(label)) long.push(label); }
+    for(const [a,ring] of touched){ const i=state.areas.indexOf(a), f=fits[i+':'+ring], label=a.name+' · '+t(RING_TAB[ring]); if(i>=0 && f && f.truncated && !long.includes(label)) long.push(label); }
     if(long.length) notes.push(t('talkTooLong',{list:long.join(', ')}));
   }
   notFound.forEach(x=>notes.push(t('talkNotFound',{text:x})));
-  notes.forEach(n=>talkFeedAdd(`<span>⚠ ${esc(n)}</span>`,'warn'));
-  if(!feed.length && !notes.length && !ops.some(o=>String(o.op).toLowerCase()==='undo') && explicit) talkSay(t('talkNothing'),'warn');
+  notes.forEach(n=>talkFeedAdd(`<span>⚠ ${esc(n)}</span>`,'warn'+(cls ? ' '+cls : '')));
 }
 // show the change: the close-up wheel turns to it on phones; on computers the cell is picked and briefly lit up
 let flashT=0;
@@ -3338,13 +3412,24 @@ function talkShow(i, ring){
   select(i, ring, false); relayout();
   hover={area:i, ring}; schedule(); clearTimeout(flashT); flashT=setTimeout(()=>{ hover=null; schedule(); },1400);
 }
+// typed text and uploaded voice notes are read in one go
+async function wholeText(text){
+  talk.busy++; talk.busyKind='think'; talkStatus();
+  const base=talkSnap(); let res=null;
+  try{ res=await askHelper({mode:'final', text, wheel:wheelForHelper(base)}, 60000); }catch(e){ res=null; }
+  talk.busy--;
+  if(res && Array.isArray(res.areas)) applyFinal(res, base, false);
+  else if(res && Array.isArray(res.ops)) applyOps(res, true);
+  else { applyOps(localInterpret(text), true); warnSimple(); }
+  talkStatus();
+}
 
 // ----- typing or pasting instead -----
 $('#tkFill').addEventListener('click',()=>{
-  const text=tkText.value.trim(); if(!text) { tkText.focus(); return; }
+  const text=tkText.value.trim(); if(!text){ tkText.focus(); return; }
   if(talk.on) talkStop();
-  tkText.value=''; talkSay(null); showHeard(''); 
-  enqueue(()=>interpretAndApply(text, true));
+  tkText.value=''; talkSay(null);
+  enqueue(()=>wholeText(text));
 });
 tkText.addEventListener('keydown',e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); $('#tkFill').click(); } });
 
@@ -3359,8 +3444,14 @@ $('#tkFile').addEventListener('change',async e=>{
   const dur=await new Promise(res=>{ const au=new Audio(), u=URL.createObjectURL(f), done=v=>{ URL.revokeObjectURL(u); res(v); };
     au.preload='metadata'; au.onloadedmetadata=()=>done(au.duration); au.onerror=()=>done(NaN); setTimeout(()=>done(NaN),4000); au.src=u; });
   if(isFinite(dur) && dur>TALK_MAX_SEC+2){ talkSay(t('talkFileTooLong',{m:TALK_MAX_SEC/60}),'err'); return; }
-  $('#tkHeardText').textContent=''; showHeard('', '');
-  enqueue(()=>transcribeAndApply(f,false));
+  $('#tkHeardText').textContent=''; renderCaption();
+  enqueue(async()=>{
+    talk.busy++; talk.busyKind='transcribe'; talkStatus(); talk.recText='';
+    let text=''; try{ text=await speechToText(f); }catch(err){ talk.busy--; talkSay(t('talkNoService'),'err'); return; }
+    talk.busy--;
+    if(!text){ talkSay(t('talkNoSound'),'warn'); return; }
+    showHeard(text); await wholeText(text);
+  });
 });
 
 // ----- simple backup when the online helper is not available -----
@@ -3561,7 +3652,7 @@ loadSig();
 buildBgSwatches(); applyStaticText(); syncRemoved(); syncToggles(); syncCollageUI(); syncResLabels(); if(mqMobile.matches){ sel={area:0,ring:'goals'}; if(firstVisit) state.preview='phone'; } syncToggles(); select(null,null,false); relayout();
 mqMobile.addEventListener('change',()=>{ select(sel.area, sel.ring||'goals', false); relayout(); });
 if(document.fonts){ document.fonts.ready.then(()=>{ widthCache.clear(); render(); }); fontsReady().then(()=>{ widthCache.clear(); render(); }); }
-window.__goalWheel={talkApi:{applyOps, localInterpret, heard, openTalk, talkClose, get talk(){return talk}}, setLang, get lang(){return lang}, adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
+window.__goalWheel={talkApi:{applyOps, applyFinal, localInterpret, openTalk, talkClose, talkSnap, get talk(){return talk}}, setLang, get lang(){return lang}, adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
 })();
 </script>
 </body>
