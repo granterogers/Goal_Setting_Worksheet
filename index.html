@@ -310,6 +310,59 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
   .dlg{grid-template-columns:1fr}
   .brand{display:none}
 }
+/* talk to me */
+.btn.talkbtn{color:var(--rose);border-color:color-mix(in srgb,var(--rose) 45%,var(--line))}
+.mtalk{display:none}
+#talkDlg{position:fixed;inset:64px 16px auto auto;margin:0;width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 80px);z-index:30;border:1px solid var(--line);overflow:hidden}
+.tdlg{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;max-height:calc(100dvh - 82px);overflow:auto}
+.tdlg>*{flex:none}
+.tdlg h2{font:400 22px/1.2 var(--display);margin:0}
+.tdlg p{margin:0}
+.tkintro{font-size:13.5px;line-height:1.45}
+.tktips{font-size:12.5px;color:var(--muted);line-height:1.4}
+.tkrec{display:flex;align-items:center;gap:12px}
+.tkmic{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 20px 11px 14px;font-weight:700;font-size:15px;cursor:pointer;background:var(--rose);color:var(--rose-ink);white-space:nowrap}
+.tkmic:hover{filter:brightness(1.06)}
+.tkmic .tkdot{width:16px;height:16px;border-radius:50%;background:currentColor;flex:none}
+.tkmic[aria-pressed="true"]{background:#C62828;color:#fff}
+.tkmic[aria-pressed="true"] .tkdot{border-radius:3px;animation:tkpulse 1.2s ease-in-out infinite}
+@keyframes tkpulse{50%{opacity:.35}}
+.tktime{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);flex:1;min-width:0}
+.tktime b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tktime .cbar{width:100%}
+.tklimit{font-size:12.5px;color:var(--muted)}
+.tklimit .link{font-size:12.5px}
+#tkStatus{margin:0}
+#tkStatus.warn{color:var(--warn,#B26A00)}
+.tkheard{font-size:13.5px;line-height:1.45;background:var(--field);border-radius:10px;padding:8px 10px;max-height:7.5em;overflow:auto}
+.tkheard b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.tkheard i{color:var(--muted)}
+.tdlg>.tkfeed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:36px;overflow:auto}
+.tkfeed:empty{display:none}
+.tkfeed li{display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.35;padding:5px 8px;border-radius:8px;background:var(--field)}
+.tkfeed li .sw{flex:none;width:10px;height:10px;border-radius:50%;transform:translateY(1px)}
+.tkfeed li.warn{background:color-mix(in srgb,var(--warn,#E0A100) 14%,var(--panel));}
+.tkfeed li.fresh{animation:tkin .5s ease-out}
+@keyframes tkin{from{opacity:0;transform:translateY(-4px)}}
+.tktype{display:flex;gap:8px;align-items:flex-end}
+.tktype textarea{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.4;resize:vertical}
+.tktype textarea:focus{outline:none;border-color:var(--focus)}
+.tdlg .row{display:flex;gap:8px;align-items:center}
+@media (min-width:861px){ .app.talking .editor{width:430px;visibility:hidden} }
+@media (max-width:860px){
+  .bar .talkbtn{display:none}
+  .mtalk{display:flex;align-items:center;justify-content:center;position:absolute;right:10px;top:9px;z-index:6;width:38px;height:34px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--rose) 45%,var(--line));background:var(--panel);font-size:17px;cursor:pointer}
+  .app.typing .mtalk,.app.talking .mtalk{display:none}
+  .app.talking .mcard{display:none}
+  #talkDlg{inset:auto 8px 8px 8px;width:auto;max-height:62dvh;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+  .tdlg{padding:12px 14px 14px;gap:8px}
+  .tdlg h2{font-size:19px}
+  .tkintro{font-size:13px}
+  .tdlg{max-height:62dvh}
+  .tkheard{max-height:5.5em}
+  .tktype{flex-direction:column;align-items:stretch}
+  #talkDlg.live .tkintro,#talkDlg.live .tktips,#talkDlg.live .note,#talkDlg.rec .tktype{display:none}
+}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -318,6 +371,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <header class="bar">
   <button class="btn go" id="tourBtn" data-i18n="getStarted">✓ Get started</button>
   <label class="exbox" id="exBox"><input type="checkbox" id="exampleToggle"><span><span class="hide-m" data-i18n="showExample">Show Example</span><span class="show-m" data-i18n="exampleShort">Example</span></span></label>
+  <button class="btn talkbtn" id="talkBtn" data-i18n="talkBtn">🎙 Talk to me</button>
   <div class="spacer"></div>
   <div class="group"><span class="glabel" data-i18n="outputFormat">Output format</span>
     <div class="seg fmt" id="fmtSeg" role="group" aria-label="Output format" data-i18n-aria="outputFormat">
@@ -371,6 +425,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 
 <main class="app mv-fill" id="app">
   <div class="mlang" id="mLangSlot"></div>
+  <button class="mtalk" id="mTalkBtn" aria-label="Talk to me" title="Talk to me" data-i18n-aria="talkTitle" data-i18n-title="talkTitle">🎙</button>
   <div class="mview seg" id="mView" role="group" aria-label="View" data-i18n-aria="view">
     <button data-mv="fill" aria-pressed="true" data-i18n="fillIn">Fill in</button>
     <button data-mv="poster" aria-pressed="false" data-i18n="wholePoster">Whole poster</button>
@@ -482,6 +537,26 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
   </div>
 </dialog>
 
+<dialog id="talkDlg" aria-labelledby="tkTitle">
+  <div class="tdlg">
+    <div class="dlghead"><h2 id="tkTitle" data-i18n="talkTitle">Talk to me</h2><button class="x" id="tkClose" aria-label="Close" data-i18n-aria="close">×</button></div>
+    <p class="tkintro" data-i18n="talkIntro"></p>
+    <p class="tktips" data-i18n="talkTips"></p>
+    <div class="tkrec">
+      <button class="tkmic" id="tkMic" aria-pressed="false"><span class="tkdot" aria-hidden="true"></span><span id="tkMicLabel"></span></button>
+      <div class="tktime"><span><b id="tkTime">0:00</b> / <span id="tkMaxT">3:00</span></span><span class="cbar"><i id="tkBar"></i></span></div>
+    </div>
+    <p class="tklimit"><span id="tkLimit"></span> · <button type="button" class="link" id="tkUpload" data-i18n="talkUpload"></button></p>
+    <input type="file" id="tkFile" accept="audio/*,.m4a,.mp3,.wav,.ogg,.oga,.opus,.webm,.aac,.flac,.amr,.3gp" class="sr" tabindex="-1">
+    <p class="cstatus" id="tkStatus" aria-live="polite"></p>
+    <div class="tkheard" id="tkHeard" hidden><b data-i18n="talkYouSaid"></b><span id="tkHeardText"></span> <i id="tkInterim"></i></div>
+    <ol class="tkfeed" id="tkFeed" aria-live="polite"></ol>
+    <div class="tktype"><textarea id="tkText" rows="2" maxlength="6000" data-i18n-ph="talkTypePh"></textarea><button class="btn primary" id="tkFill" data-i18n="talkFill"></button></div>
+    <div class="row"><button class="btn" id="tkUndo" data-i18n="talkUndo" disabled></button><span class="spacer" style="flex:1"></span><button class="btn go" id="tkDone" data-i18n="done"></button></div>
+    <p class="note" data-i18n="talkPrivacy"></p>
+  </div>
+</dialog>
+
 <div id="tour" hidden>
   <div class="tour-block"></div>
   <svg class="tour-svg" id="tourSvg" aria-hidden="true">
@@ -503,7 +578,7 @@ body.bw .bgctl, body.bw .colonly{display:none!important}
 <script>
 (() => {
 // ---------- constants ----------
-const APP_VERSION = 'v1.28';
+const APP_VERSION = 'v1.29';
 const PALETTE = ['#8A63D2','#E0457B','#4C84E0','#E69A2E','#3FAE73','#5E6AD2','#F07A5A','#C25FB8','#2B9AA0','#9AA83A'];
 // ---------- languages ----------
 // All words shown to people live in I18N (one block per language). t('key') picks the current language.
@@ -679,6 +754,44 @@ const I18N = {
     "statusReady": "Your collage is ready.",
     "statusDrawnOne": "The picture services were busy, so the app drew 1 picture itself. Click “Make a new one” to try again.",
     "statusDrawnMany": "The picture services were busy, so the app drew {n} pictures itself. Click “Make a new one” to try again.",
+    "talkBtn": "🎙 Talk to me",
+    "talkTitle": "Talk to me",
+    "talkIntro": "Tell me your goals, the small steps for the next two weeks, and how you’ll feel. Say which part of your life you mean, for example: “For health, my goal is to run a 10k.” Do it all in one go, or bit by bit.",
+    "talkStart": "Start talking",
+    "talkStop": "Stop",
+    "talkLimit": "Up to {m} minutes per voice note",
+    "talkTimeLeft": "{s} seconds left",
+    "talkMaxReached": "That’s the {m}-minute limit for one voice note. Record another one to add more.",
+    "talkUpload": "or upload a voice note",
+    "talkTypePh": "Or type or paste what you want to say here",
+    "talkFill": "Fill in my wheel",
+    "talkListening": "Listening… speak now",
+    "talkWorking": "Turning your voice into text…",
+    "talkThinking": "Filling in your wheel…",
+    "talkDone": "Done! Here’s what I added:",
+    "talkNothing": "I couldn’t find any goals, steps or feelings in that. Try saying which part of your life you mean, for example “For health, my goal is…”",
+    "talkNoSound": "I didn’t hear anything. Check your microphone and try again.",
+    "talkNoMic": "I can’t use the microphone. Allow microphone access in your browser, or upload a voice note instead.",
+    "talkFileTooBig": "That voice note is too big. Please use one under {mb} MB.",
+    "talkFileTooLong": "That voice note is longer than {m} minutes. Please use a shorter one, or send it in parts.",
+    "talkFileBad": "That file isn’t a voice note I can use.",
+    "talkNoService": "The voice helper isn’t available right now (it may have reached its free daily limit). Try again later, or type in the wheel.",
+    "talkSimple": "The smart helper wasn’t available, so I filled in what I could. Please check your wheel.",
+    "talkWheelFull": "The wheel is full ({n} sections), so these couldn’t be added: {list}",
+    "talkTooLong": "Too long to fit, try saying it more briefly: {list}",
+    "talkUndo": "Undo",
+    "talkUndone": "Changes undone",
+    "talkPrivacy": "Your voice is sent to a free online service to turn it into text.",
+    "talkNewSection": "new section",
+    "talkYouSaid": "What I heard",
+    "talkTips": "Your wheel fills in as you talk. To fix something, just say it: “change that to…”, “delete the one about…” or “scratch that”.",
+    "talkLiveSlow": "Listening… your words are added every few seconds",
+    "talkAdded": "Added",
+    "talkChanged": "Changed",
+    "talkDeleted": "Deleted",
+    "talkRenamed": "Renamed",
+    "talkNotFound": "I couldn’t find “{text}” to delete.",
+    "talkNothingToUndo": "There’s nothing to undo.",
     "statusAdjust": "Adjust the settings below, then click “Make collage with these settings”.",
     "toastPromptReset": "Prompt reset",
     "toastCollageBlocked": "Your browser blocked saving this collage. Right-click it and choose “Save image as”.",
@@ -691,8 +804,8 @@ const I18N = {
     "fileMyGoals": "my-goals",
     "exampleTitle": "Sam’s Goals",
     "exampleAreas": [["Spiritual development", "Meditate every morning\nSpend a weekend on retreat", "Sit quietly for 10 minutes after waking", "Calm and centred"], ["Intimate relationships", "More quality time together, with phones away", "Book a weekly date night", "Loved and close"], ["Career", "Start my own creative business", "Sketch my business idea and talk to 3 people about it", "Proud and free"], ["Friends & family", "See family every month and call friends more often", "Call Mum on Sunday", "Connected"], ["Health", "Run a 10k and sleep 8 hours a night", "Go running twice a week", "Strong and full of energy"], ["Finance", "Save for a trip around Japan", "Set up a monthly savings transfer", "Secure and excited"], ["Hobbies", "Learn to play the guitar", "Practise for 15 minutes every day", "Joyful"]],
-    "mobileTour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your wheel, up close", "This shows the part of your life you are working on. Swipe it left or right to turn the wheel, or tap a ring to jump straight to it."], ["Which part of your life", "This is the slice you are filling in. Tap the name to change it, and use the ‹ and › arrows to move around the wheel."], ["GOALS, STEPS, FEELINGS", "Each slice has three rings. Blue is your goals, orange is small steps for the next two weeks, and pink is how you will feel when your goal comes true. Tap one to write in it."], ["Type here", "Write in this box. Your words appear on the wheel straight away, curved to fit."], ["Next and Back", "Tap Next to move to the next ring, and then on to the next part of your life. Back takes you back one step."], ["Title, signature and date", "Tap these to change the title, sign your name (or add a photo of your real signature) and set the date."], ["See the whole poster", "Tap “Whole poster” to see everything at once. Tap any slice there to jump back and fill it in."], ["Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Export", "When you are happy, tap Export to save your wheel as a phone or computer wallpaper, or let AI make a collage with a picture for each of your goals."], ["More options", "Tap here to choose a phone or desktop poster, colour or black and white, and to save your wheel to a file or start a fresh one."], ["Language", "Tap the flag to choose your language."], ["That’s it!", "Tap Get started any time to see this tour again. Have fun dreaming big!"]],
-    "tour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your GOALS", "The big outside ring is for your goals. Click on it, then type what you would love to have in this part of your life."], ["Your STEPS", "The middle ring is for small steps you can take in the next two weeks to get closer to your goal."], ["Your FEELINGS", "The inside ring, next to the heart, is for how you will feel when your goal comes true. Happy? Free? Proud?"], ["Life areas", "Each slice is one part of your life. Click the name to change it to anything you like."], ["Typing in a slice", "Click any slice and type in the box on the right. Press Enter to jump to the next ring, and Enter again to move to the next part of your life."], ["The title", "Click the title to change it."], ["Sign your name", "Click here to sign. You can type your name, or upload a photo of your real signature."], ["The date", "Click the date to change it."], ["Output format", "Pick Desktop for your computer, or Phone to make a tall picture for your phone."], ["Colour or black & white", "Choose a colourful wheel, or black and white like a printed worksheet."], ["Background colour", "Click here to choose any background colour for your poster. The text changes colour automatically so it stays easy to read, and Reset takes you back to the original."], ["Show Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Export", "When you are happy, click Export. Save your wheel as a wallpaper for your computer or phone, or let AI make a collage with a picture for each of your goals."], ["Save your work", "Click here to save your wheel to a file, open it again later, or start a fresh one. Your wheel is also kept in this browser for you."], ["Language", "Click the flag to choose your language."], ["That’s it!", "Click Get started any time to see this tour again. Have fun dreaming big!"]]
+    "mobileTour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your wheel, up close", "This shows the part of your life you are working on. Swipe it left or right to turn the wheel, or tap a ring to jump straight to it."], ["Which part of your life", "This is the slice you are filling in. Tap the name to change it, and use the ‹ and › arrows to move around the wheel."], ["GOALS, STEPS, FEELINGS", "Each slice has three rings. Blue is your goals, orange is small steps for the next two weeks, and pink is how you will feel when your goal comes true. Tap one to write in it."], ["Type here", "Write in this box. Your words appear on the wheel straight away, curved to fit."], ["Next and Back", "Tap Next to move to the next ring, and then on to the next part of your life. Back takes you back one step."], ["Title, signature and date", "Tap these to change the title, sign your name (or add a photo of your real signature) and set the date."], ["See the whole poster", "Tap “Whole poster” to see everything at once. Tap any slice there to jump back and fill it in."], ["Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Talk to me", "Tap the microphone and just talk about your goals. The wheel fills in as you speak. Say “change that” or “scratch that” to fix things."], ["Export", "When you are happy, tap Export to save your wheel as a phone or computer wallpaper, or let AI make a collage with a picture for each of your goals."], ["More options", "Tap here to choose a phone or desktop poster, colour or black and white, and to save your wheel to a file or start a fresh one."], ["Language", "Tap the flag to choose your language."], ["That’s it!", "Tap Get started any time to see this tour again. Have fun dreaming big!"]],
+    "tour": [["Welcome to your Goal Wheel", "Let’s take a quick look at how it works. It only takes a minute."], ["Your GOALS", "The big outside ring is for your goals. Click on it, then type what you would love to have in this part of your life."], ["Your STEPS", "The middle ring is for small steps you can take in the next two weeks to get closer to your goal."], ["Your FEELINGS", "The inside ring, next to the heart, is for how you will feel when your goal comes true. Happy? Free? Proud?"], ["Life areas", "Each slice is one part of your life. Click the name to change it to anything you like."], ["Typing in a slice", "Click any slice and type in the box on the right. Press Enter to jump to the next ring, and Enter again to move to the next part of your life."], ["The title", "Click the title to change it."], ["Sign your name", "Click here to sign. You can type your name, or upload a photo of your real signature."], ["The date", "Click the date to change it."], ["Output format", "Pick Desktop for your computer, or Phone to make a tall picture for your phone."], ["Colour or black & white", "Choose a colourful wheel, or black and white like a printed worksheet."], ["Background colour", "Click here to choose any background colour for your poster. The text changes colour automatically so it stays easy to read, and Reset takes you back to the original."], ["Show Example", "Tick this to see a wheel that is already filled in, for ideas. Untick it to go back to your own. Your own wheel is kept safe."], ["Talk to me", "Click here and just talk about your goals. The wheel fills in as you speak. Say “change that” or “scratch that” to fix things. You can say it all at once, or a bit at a time."], ["Export", "When you are happy, click Export. Save your wheel as a wallpaper for your computer or phone, or let AI make a collage with a picture for each of your goals."], ["Save your work", "Click here to save your wheel to a file, open it again later, or start a fresh one. Your wheel is also kept in this browser for you."], ["Language", "Click the flag to choose your language."], ["That’s it!", "Click Get started any time to see this tour again. Have fun dreaming big!"]]
   },
   es: {
     "appName": "Rueda de metas",
@@ -865,6 +978,44 @@ const I18N = {
     "statusReady": "Tu collage está listo.",
     "statusDrawnOne": "Los servicios de imágenes estaban ocupados, así que la app ha dibujado 1 imagen por su cuenta. Haz clic en «Crear otro» para intentarlo de nuevo.",
     "statusDrawnMany": "Los servicios de imágenes estaban ocupados, así que la app ha dibujado {n} imágenes por su cuenta. Haz clic en «Crear otro» para intentarlo de nuevo.",
+    "talkBtn": "🎙 Háblame",
+    "talkTitle": "Háblame",
+    "talkIntro": "Cuéntame tus metas, los pequeños pasos para las próximas dos semanas y cómo te sentirás. Di de qué parte de tu vida hablas, por ejemplo: «Para la salud, mi meta es correr una 10k». Hazlo todo de una vez o poco a poco.",
+    "talkStart": "Empezar a hablar",
+    "talkStop": "Parar",
+    "talkLimit": "Hasta {m} minutos por nota de voz",
+    "talkTimeLeft": "Quedan {s} segundos",
+    "talkMaxReached": "Has llegado al límite de {m} minutos para una nota de voz. Graba otra para añadir más.",
+    "talkUpload": "o sube una nota de voz",
+    "talkTypePh": "O escribe o pega aquí lo que quieres decir",
+    "talkFill": "Rellenar mi rueda",
+    "talkListening": "Te escucho… habla ahora",
+    "talkWorking": "Pasando tu voz a texto…",
+    "talkThinking": "Rellenando tu rueda…",
+    "talkDone": "¡Listo! Esto es lo que he añadido:",
+    "talkNothing": "No he encontrado metas, pasos ni emociones en eso. Prueba a decir de qué parte de tu vida hablas, por ejemplo «Para la salud, mi meta es…»",
+    "talkNoSound": "No he oído nada. Revisa tu micrófono y vuelve a intentarlo.",
+    "talkNoMic": "No puedo usar el micrófono. Permite el acceso al micrófono en tu navegador, o sube una nota de voz.",
+    "talkFileTooBig": "Esa nota de voz es demasiado grande. Usa una de menos de {mb} MB.",
+    "talkFileTooLong": "Esa nota de voz dura más de {m} minutos. Usa una más corta, o envíala en partes.",
+    "talkFileBad": "Ese archivo no es una nota de voz que pueda usar.",
+    "talkNoService": "El ayudante de voz no está disponible ahora mismo (puede que haya llegado a su límite gratuito del día). Vuelve a intentarlo más tarde, o escribe directamente en la rueda.",
+    "talkSimple": "El ayudante inteligente no estaba disponible, así que he rellenado lo que he podido. Revisa tu rueda, por favor.",
+    "talkWheelFull": "La rueda está llena ({n} secciones), así que no se ha podido añadir esto: {list}",
+    "talkTooLong": "Demasiado largo para que quepa, prueba a decirlo más corto: {list}",
+    "talkUndo": "Deshacer",
+    "talkUndone": "Cambios deshechos",
+    "talkPrivacy": "Tu voz se envía a un servicio gratuito de internet para pasarla a texto.",
+    "talkNewSection": "sección nueva",
+    "talkYouSaid": "Lo que he oído",
+    "talkTips": "Tu rueda se rellena mientras hablas. Para corregir algo, dilo sin más: «cambia eso por…», «borra la de…» u «olvida eso».",
+    "talkLiveSlow": "Escuchando… tus palabras se añaden cada pocos segundos",
+    "talkAdded": "Añadido",
+    "talkChanged": "Cambiado",
+    "talkDeleted": "Borrado",
+    "talkRenamed": "Nuevo nombre",
+    "talkNotFound": "No he encontrado «{text}» para borrarlo.",
+    "talkNothingToUndo": "No hay nada que deshacer.",
     "statusAdjust": "Cambia los ajustes de abajo y luego haz clic en «Crear collage con estos ajustes».",
     "toastPromptReset": "Instrucción restablecida",
     "toastCollageBlocked": "Tu navegador no ha dejado guardar este collage. Haz clic derecho sobre él y elige «Guardar imagen como».",
@@ -877,8 +1028,8 @@ const I18N = {
     "fileMyGoals": "mis-metas",
     "exampleTitle": "Las metas de Sam",
     "exampleAreas": [["Desarrollo espiritual", "Meditar cada mañana\nHacer un retiro de fin de semana", "Quedarme en silencio 10 minutos al despertar", "Calma y equilibrio"], ["Pareja", "Más tiempo de calidad juntos, sin móviles", "Reservar una cita en pareja cada semana", "Amor y cercanía"], ["Carrera profesional", "Montar mi propio negocio creativo", "Esbozar mi idea de negocio y comentarla con 3 personas", "Orgullo y libertad"], ["Amigos y familia", "Ver a la familia cada mes y llamar más a mis amigos", "Llamar a mamá el domingo", "Conexión"], ["Salud", "Correr una 10k y dormir 8 horas cada noche", "Salir a correr dos veces por semana", "Fuerza y mucha energía"], ["Finanzas", "Ahorrar para un viaje por Japón", "Programar una transferencia mensual a mis ahorros", "Seguridad e ilusión"], ["Aficiones", "Aprender a tocar la guitarra", "Practicar 15 minutos cada día", "Alegría"]],
-    "mobileTour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tu rueda, de cerca", "Aquí ves la parte de tu vida en la que estás trabajando. Desliza a la izquierda o a la derecha para girar la rueda, o toca un anillo para ir directo a él."], ["Qué parte de tu vida", "Este es el trozo que estás rellenando. Toca el nombre para cambiarlo y usa las flechas ‹ y › para moverte por la rueda."], ["METAS, PASOS, EMOCIONES", "Cada trozo tiene tres anillos. El azul es para tus metas, el naranja para pequeños pasos de las próximas dos semanas y el rosa para cómo te sentirás cuando tu meta se cumpla. Toca uno para escribir en él."], ["Escribe aquí", "Escribe en este cuadro. Tus palabras aparecen en la rueda al momento, curvadas para que encajen."], ["Siguiente y Atrás", "Toca Siguiente para pasar al siguiente anillo y luego a la siguiente parte de tu vida. Atrás te lleva un paso hacia atrás."], ["Título, firma y fecha", "Toca aquí para cambiar el título, firmar con tu nombre (o añadir una foto de tu firma de verdad) y poner la fecha."], ["Ver el póster completo", "Toca «Póster completo» para verlo todo a la vez. Ahí puedes tocar cualquier trozo para volver a él y rellenarlo."], ["Ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Exportar", "Cuando te guste cómo ha quedado, toca Exportar para guardar tu rueda como fondo de pantalla para el móvil o el ordenador, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Más opciones", "Toca aquí para elegir un póster para el móvil o el escritorio, en color o en blanco y negro, y para guardar tu rueda en un archivo o empezar una nueva."], ["Idioma", "Toca la bandera para elegir tu idioma."], ["¡Y ya está!", "Toca Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]],
-    "tour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tus METAS", "El anillo grande de fuera es para tus metas. Haz clic en él y escribe lo que te encantaría tener en esta parte de tu vida."], ["Tus PASOS", "El anillo del medio es para pequeños pasos que puedes dar en las próximas dos semanas para acercarte a tu meta."], ["Tus EMOCIONES", "El anillo de dentro, junto al corazón, es para cómo te sentirás cuando tu meta se cumpla. ¿Felicidad? ¿Libertad? ¿Orgullo?"], ["Áreas de vida", "Cada trozo es una parte de tu vida. Haz clic en el nombre para cambiarlo por el que tú quieras."], ["Escribir en un trozo", "Haz clic en cualquier trozo y escribe en el cuadro de la derecha. Pulsa Intro para saltar al siguiente anillo, y otra vez Intro para pasar a la siguiente parte de tu vida."], ["El título", "Haz clic en el título para cambiarlo."], ["Firma con tu nombre", "Haz clic aquí para firmar. Puedes escribir tu nombre o subir una foto de tu firma de verdad."], ["La fecha", "Haz clic en la fecha para cambiarla."], ["Formato", "Elige Escritorio para tu ordenador, o Móvil para hacer una imagen alargada para tu móvil."], ["Color o blanco y negro", "Elige una rueda llena de color, o en blanco y negro como una ficha impresa."], ["Color de fondo", "Haz clic aquí para elegir el color de fondo que quieras para tu póster. El texto cambia de color solo para que se siga leyendo bien, y Restablecer te devuelve al original."], ["Ver ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Exportar", "Cuando te guste cómo ha quedado, haz clic en Exportar. Guarda tu rueda como fondo de pantalla para el ordenador o el móvil, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Guarda tu trabajo", "Haz clic aquí para guardar tu rueda en un archivo, abrirla otra vez más tarde o empezar una nueva. Además, tu rueda se guarda en este navegador."], ["Idioma", "Haz clic en la bandera para elegir tu idioma."], ["¡Y ya está!", "Haz clic en Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]]
+    "mobileTour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tu rueda, de cerca", "Aquí ves la parte de tu vida en la que estás trabajando. Desliza a la izquierda o a la derecha para girar la rueda, o toca un anillo para ir directo a él."], ["Qué parte de tu vida", "Este es el trozo que estás rellenando. Toca el nombre para cambiarlo y usa las flechas ‹ y › para moverte por la rueda."], ["METAS, PASOS, EMOCIONES", "Cada trozo tiene tres anillos. El azul es para tus metas, el naranja para pequeños pasos de las próximas dos semanas y el rosa para cómo te sentirás cuando tu meta se cumpla. Toca uno para escribir en él."], ["Escribe aquí", "Escribe en este cuadro. Tus palabras aparecen en la rueda al momento, curvadas para que encajen."], ["Siguiente y Atrás", "Toca Siguiente para pasar al siguiente anillo y luego a la siguiente parte de tu vida. Atrás te lleva un paso hacia atrás."], ["Título, firma y fecha", "Toca aquí para cambiar el título, firmar con tu nombre (o añadir una foto de tu firma de verdad) y poner la fecha."], ["Ver el póster completo", "Toca «Póster completo» para verlo todo a la vez. Ahí puedes tocar cualquier trozo para volver a él y rellenarlo."], ["Ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Háblame", "Toca el micrófono y habla de tus metas sin más. La rueda se rellena mientras hablas. Di «cambia eso» u «olvida eso» para corregir."], ["Exportar", "Cuando te guste cómo ha quedado, toca Exportar para guardar tu rueda como fondo de pantalla para el móvil o el ordenador, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Más opciones", "Toca aquí para elegir un póster para el móvil o el escritorio, en color o en blanco y negro, y para guardar tu rueda en un archivo o empezar una nueva."], ["Idioma", "Toca la bandera para elegir tu idioma."], ["¡Y ya está!", "Toca Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]],
+    "tour": [["Te damos la bienvenida a tu Rueda de metas", "Vamos a ver rápidamente cómo funciona. Solo te llevará un minuto."], ["Tus METAS", "El anillo grande de fuera es para tus metas. Haz clic en él y escribe lo que te encantaría tener en esta parte de tu vida."], ["Tus PASOS", "El anillo del medio es para pequeños pasos que puedes dar en las próximas dos semanas para acercarte a tu meta."], ["Tus EMOCIONES", "El anillo de dentro, junto al corazón, es para cómo te sentirás cuando tu meta se cumpla. ¿Felicidad? ¿Libertad? ¿Orgullo?"], ["Áreas de vida", "Cada trozo es una parte de tu vida. Haz clic en el nombre para cambiarlo por el que tú quieras."], ["Escribir en un trozo", "Haz clic en cualquier trozo y escribe en el cuadro de la derecha. Pulsa Intro para saltar al siguiente anillo, y otra vez Intro para pasar a la siguiente parte de tu vida."], ["El título", "Haz clic en el título para cambiarlo."], ["Firma con tu nombre", "Haz clic aquí para firmar. Puedes escribir tu nombre o subir una foto de tu firma de verdad."], ["La fecha", "Haz clic en la fecha para cambiarla."], ["Formato", "Elige Escritorio para tu ordenador, o Móvil para hacer una imagen alargada para tu móvil."], ["Color o blanco y negro", "Elige una rueda llena de color, o en blanco y negro como una ficha impresa."], ["Color de fondo", "Haz clic aquí para elegir el color de fondo que quieras para tu póster. El texto cambia de color solo para que se siga leyendo bien, y Restablecer te devuelve al original."], ["Ver ejemplo", "Marca esta casilla para ver una rueda ya rellenada y coger ideas. Desmárcala para volver a la tuya. Tu rueda se queda guardada."], ["Háblame", "Haz clic aquí y habla de tus metas sin más. La rueda se rellena mientras hablas. Di «cambia eso» u «olvida eso» para corregir. Puedes decirlo todo de una vez o poco a poco."], ["Exportar", "Cuando te guste cómo ha quedado, haz clic en Exportar. Guarda tu rueda como fondo de pantalla para el ordenador o el móvil, o deja que la IA haga un collage con una imagen para cada una de tus metas."], ["Guarda tu trabajo", "Haz clic aquí para guardar tu rueda en un archivo, abrirla otra vez más tarde o empezar una nueva. Además, tu rueda se guarda en este navegador."], ["Idioma", "Haz clic en la bandera para elegir tu idioma."], ["¡Y ya está!", "Haz clic en Empezar cuando quieras para volver a ver este recorrido. ¡Diviértete soñando a lo grande!"]]
   },
   fr: {
     "appName": "Roue des objectifs",
@@ -1051,6 +1202,44 @@ const I18N = {
     "statusReady": "Ton collage est prêt.",
     "statusDrawnOne": "Les services d’images étaient occupés, alors l’appli a dessiné 1 image elle-même. Clique sur « En faire un nouveau » pour réessayer.",
     "statusDrawnMany": "Les services d’images étaient occupés, alors l’appli a dessiné {n} images elle-même. Clique sur « En faire un nouveau » pour réessayer.",
+    "talkBtn": "🎙 Parle-moi",
+    "talkTitle": "Parle-moi",
+    "talkIntro": "Dis-moi tes objectifs, les petites étapes des deux prochaines semaines, et ce que tu ressentiras. Dis de quelle partie de ta vie tu parles, par exemple : « Pour la santé, mon objectif est de courir un 10 km. » Tu peux tout dire d’un coup, ou petit à petit.",
+    "talkStart": "Commence à parler",
+    "talkStop": "Arrêter",
+    "talkLimit": "Jusqu’à {m} minutes par message vocal",
+    "talkTimeLeft": "Plus que {s} secondes",
+    "talkMaxReached": "Tu as atteint la limite de {m} minutes pour un message vocal. Enregistres-en un autre pour en ajouter plus.",
+    "talkUpload": "ou importe un message vocal",
+    "talkTypePh": "Ou écris ou colle ici ce que tu veux dire",
+    "talkFill": "Remplir ma roue",
+    "talkListening": "Je t’écoute… parle maintenant",
+    "talkWorking": "Je transforme ta voix en texte…",
+    "talkThinking": "Je remplis ta roue…",
+    "talkDone": "C’est fait ! Voici ce que j’ai ajouté :",
+    "talkNothing": "Je n’ai trouvé aucun objectif, aucune étape ni aucun ressenti là-dedans. Essaie de dire de quelle partie de ta vie tu parles, par exemple « Pour la santé, mon objectif est… »",
+    "talkNoSound": "Je n’ai rien entendu. Vérifie ton micro et réessaie.",
+    "talkNoMic": "Je ne peux pas utiliser le micro. Autorise l’accès au micro dans ton navigateur, ou importe plutôt un message vocal.",
+    "talkFileTooBig": "Ce message vocal est trop lourd. Utilise-en un de moins de {mb} Mo.",
+    "talkFileTooLong": "Ce message vocal dure plus de {m} minutes. Utilise-en un plus court, ou envoie-le en plusieurs parties.",
+    "talkFileBad": "Je ne peux pas utiliser ce fichier comme message vocal.",
+    "talkNoService": "L’assistant vocal n’est pas disponible pour le moment (il a peut-être atteint sa limite gratuite du jour). Réessaie plus tard, ou écris directement dans la roue.",
+    "talkSimple": "L’assistant intelligent n’était pas disponible, alors j’ai rempli ce que j’ai pu. Vérifie bien ta roue.",
+    "talkWheelFull": "La roue est pleine ({n} sections), alors je n’ai pas pu ajouter : {list}",
+    "talkTooLong": "Trop long pour tenir, essaie de le dire plus court : {list}",
+    "talkUndo": "Annuler",
+    "talkUndone": "Modifications annulées",
+    "talkPrivacy": "Ta voix est envoyée à un service en ligne gratuit qui la transforme en texte.",
+    "talkNewSection": "nouvelle section",
+    "talkYouSaid": "Ce que j’ai entendu",
+    "talkTips": "Ta roue se remplit pendant que tu parles. Pour corriger, dis-le simplement : « remplace ça par… », « supprime celui sur… » ou « oublie ça ».",
+    "talkLiveSlow": "J’écoute… tes mots sont ajoutés toutes les quelques secondes",
+    "talkAdded": "Ajouté",
+    "talkChanged": "Modifié",
+    "talkDeleted": "Supprimé",
+    "talkRenamed": "Renommé",
+    "talkNotFound": "Je n’ai pas trouvé « {text} » à supprimer.",
+    "talkNothingToUndo": "Il n’y a rien à annuler.",
     "statusAdjust": "Modifie les réglages ci-dessous, puis clique sur « Créer le collage avec ces réglages ».",
     "toastPromptReset": "Consigne réinitialisée",
     "toastCollageBlocked": "Ton navigateur a bloqué l’enregistrement de ce collage. Fais un clic droit dessus et choisis « Enregistrer l’image sous ».",
@@ -1063,8 +1252,8 @@ const I18N = {
     "fileMyGoals": "mes-objectifs",
     "exampleTitle": "Les objectifs de Sam",
     "exampleAreas": [["Développement spirituel", "Méditer chaque matin\nPasser un week-end en retraite", "Rester au calme 10 minutes après le réveil", "Calme et en paix"], ["Vie amoureuse", "Plus de moments à deux, sans téléphone", "Prévoir une soirée en amoureux chaque semaine", "Amour et complicité"], ["Carrière", "Créer ma propre entreprise créative", "Esquisser mon idée d’entreprise et en parler à 3 personnes", "Fierté et liberté"], ["Amis et famille", "Voir ma famille chaque mois et appeler mes amis plus souvent", "Appeler maman dimanche", "Proche des miens"], ["Santé", "Courir un 10 km et dormir 8 heures par nuit", "Aller courir deux fois par semaine", "Force et énergie"], ["Finances", "Économiser pour un voyage au Japon", "Mettre en place un virement d’épargne mensuel", "En sécurité et enthousiaste"], ["Loisirs", "Apprendre à jouer de la guitare", "M’entraîner 15 minutes chaque jour", "Joie"]],
-    "mobileTour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Ta roue, de près", "Ici, tu vois la partie de ta vie sur laquelle tu travailles. Glisse vers la gauche ou la droite pour faire tourner la roue, ou touche un cercle pour y aller directement."], ["Quelle partie de ta vie", "C’est la part que tu es en train de remplir. Touche le nom pour le changer, et utilise les flèches ‹ et › pour te déplacer sur la roue."], ["OBJECTIFS, ÉTAPES, RESSENTIS", "Chaque part a trois cercles. Le bleu, c’est pour tes objectifs, l’orange pour les petites étapes des deux prochaines semaines, et le rose pour ce que tu ressentiras quand ton objectif se réalisera. Touche-en un pour écrire dedans."], ["Écris ici", "Écris dans cette case. Tes mots apparaissent tout de suite sur la roue, en suivant sa courbe."], ["Suivant et Retour", "Touche Suivant pour passer au cercle suivant, puis à la partie suivante de ta vie. Retour te fait revenir d’une étape."], ["Titre, signature et date", "Touche-les pour changer le titre, signer ton nom (ou ajouter une photo de ta vraie signature) et choisir la date."], ["Voir toute l’affiche", "Touche « Affiche entière » pour tout voir d’un coup. Là, touche n’importe quelle part pour y revenir et la remplir."], ["Exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Exporter", "Quand tout te plaît, touche Exporter pour enregistrer ta roue en fond d’écran de téléphone ou d’ordinateur, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Plus d’options", "Touche ici pour choisir une affiche pour téléphone ou ordinateur, en couleur ou en noir et blanc, et pour enregistrer ta roue dans un fichier ou en commencer une nouvelle."], ["Langue", "Touche le drapeau pour choisir ta langue."], ["C’est tout !", "Touche Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]],
-    "tour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Tes OBJECTIFS", "Le grand cercle extérieur, c’est pour tes objectifs. Clique dessus, puis écris ce que tu aimerais avoir dans cette partie de ta vie."], ["Tes ÉTAPES", "Le cercle du milieu, c’est pour les petites étapes que tu peux faire dans les deux prochaines semaines pour te rapprocher de ton objectif."], ["Tes RESSENTIS", "Le cercle intérieur, à côté du cœur, c’est pour ce que tu ressentiras quand ton objectif se réalisera. De la joie ? De la liberté ? De la fierté ?"], ["Domaines de vie", "Chaque part est une partie de ta vie. Clique sur le nom pour lui donner le nom que tu veux."], ["Écrire dans une part", "Clique sur une part et écris dans la case à droite. Appuie sur Entrée pour passer au cercle suivant, puis encore sur Entrée pour passer à la partie suivante de ta vie."], ["Le titre", "Clique sur le titre pour le changer."], ["Signe ton nom", "Clique ici pour signer. Tu peux écrire ton nom ou importer une photo de ta vraie signature."], ["La date", "Clique sur la date pour la changer."], ["Format de sortie", "Choisis Ordinateur pour ton ordinateur, ou Téléphone pour faire une image en hauteur pour ton téléphone."], ["Couleur ou noir et blanc", "Choisis une roue en couleur, ou en noir et blanc comme une fiche imprimée."], ["Couleur de fond", "Clique ici pour choisir n’importe quelle couleur de fond pour ton affiche. Le texte change de couleur tout seul pour rester facile à lire, et Réinitialiser te ramène à la couleur d’origine."], ["Voir l’exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Exporter", "Quand tout te plaît, clique sur Exporter. Enregistre ta roue en fond d’écran pour ton ordinateur ou ton téléphone, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Enregistre ton travail", "Clique ici pour enregistrer ta roue dans un fichier, la rouvrir plus tard ou en commencer une nouvelle. Ta roue est aussi gardée dans ce navigateur pour toi."], ["Langue", "Clique sur le drapeau pour choisir ta langue."], ["C’est tout !", "Clique sur Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]]
+    "mobileTour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Ta roue, de près", "Ici, tu vois la partie de ta vie sur laquelle tu travailles. Glisse vers la gauche ou la droite pour faire tourner la roue, ou touche un cercle pour y aller directement."], ["Quelle partie de ta vie", "C’est la part que tu es en train de remplir. Touche le nom pour le changer, et utilise les flèches ‹ et › pour te déplacer sur la roue."], ["OBJECTIFS, ÉTAPES, RESSENTIS", "Chaque part a trois cercles. Le bleu, c’est pour tes objectifs, l’orange pour les petites étapes des deux prochaines semaines, et le rose pour ce que tu ressentiras quand ton objectif se réalisera. Touche-en un pour écrire dedans."], ["Écris ici", "Écris dans cette case. Tes mots apparaissent tout de suite sur la roue, en suivant sa courbe."], ["Suivant et Retour", "Touche Suivant pour passer au cercle suivant, puis à la partie suivante de ta vie. Retour te fait revenir d’une étape."], ["Titre, signature et date", "Touche-les pour changer le titre, signer ton nom (ou ajouter une photo de ta vraie signature) et choisir la date."], ["Voir toute l’affiche", "Touche « Affiche entière » pour tout voir d’un coup. Là, touche n’importe quelle part pour y revenir et la remplir."], ["Exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Parle-moi", "Touche le micro et parle simplement de tes objectifs. La roue se remplit pendant que tu parles. Dis « remplace ça » ou « oublie ça » pour corriger."], ["Exporter", "Quand tout te plaît, touche Exporter pour enregistrer ta roue en fond d’écran de téléphone ou d’ordinateur, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Plus d’options", "Touche ici pour choisir une affiche pour téléphone ou ordinateur, en couleur ou en noir et blanc, et pour enregistrer ta roue dans un fichier ou en commencer une nouvelle."], ["Langue", "Touche le drapeau pour choisir ta langue."], ["C’est tout !", "Touche Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]],
+    "tour": [["Bienvenue dans ta Roue des objectifs", "Voyons vite comment ça marche. Ça ne prend qu’une minute."], ["Tes OBJECTIFS", "Le grand cercle extérieur, c’est pour tes objectifs. Clique dessus, puis écris ce que tu aimerais avoir dans cette partie de ta vie."], ["Tes ÉTAPES", "Le cercle du milieu, c’est pour les petites étapes que tu peux faire dans les deux prochaines semaines pour te rapprocher de ton objectif."], ["Tes RESSENTIS", "Le cercle intérieur, à côté du cœur, c’est pour ce que tu ressentiras quand ton objectif se réalisera. De la joie ? De la liberté ? De la fierté ?"], ["Domaines de vie", "Chaque part est une partie de ta vie. Clique sur le nom pour lui donner le nom que tu veux."], ["Écrire dans une part", "Clique sur une part et écris dans la case à droite. Appuie sur Entrée pour passer au cercle suivant, puis encore sur Entrée pour passer à la partie suivante de ta vie."], ["Le titre", "Clique sur le titre pour le changer."], ["Signe ton nom", "Clique ici pour signer. Tu peux écrire ton nom ou importer une photo de ta vraie signature."], ["La date", "Clique sur la date pour la changer."], ["Format de sortie", "Choisis Ordinateur pour ton ordinateur, ou Téléphone pour faire une image en hauteur pour ton téléphone."], ["Couleur ou noir et blanc", "Choisis une roue en couleur, ou en noir et blanc comme une fiche imprimée."], ["Couleur de fond", "Clique ici pour choisir n’importe quelle couleur de fond pour ton affiche. Le texte change de couleur tout seul pour rester facile à lire, et Réinitialiser te ramène à la couleur d’origine."], ["Voir l’exemple", "Coche cette case pour voir une roue déjà remplie et trouver des idées. Décoche-la pour revenir à la tienne. Ta propre roue reste bien gardée."], ["Parle-moi", "Clique ici et parle simplement de tes objectifs. La roue se remplit pendant que tu parles. Dis « remplace ça » ou « oublie ça » pour corriger. Tu peux tout dire d’un coup, ou un peu à la fois."], ["Exporter", "Quand tout te plaît, clique sur Exporter. Enregistre ta roue en fond d’écran pour ton ordinateur ou ton téléphone, ou laisse l’IA créer un collage avec une image pour chacun de tes objectifs."], ["Enregistre ton travail", "Clique ici pour enregistrer ta roue dans un fichier, la rouvrir plus tard ou en commencer une nouvelle. Ta roue est aussi gardée dans ce navigateur pour toi."], ["Langue", "Clique sur le drapeau pour choisir ta langue."], ["C’est tout !", "Clique sur Démarrer quand tu veux pour revoir cette visite. Amuse-toi à rêver en grand !"]]
   },
   pt: {
     "appName": "Roda de objetivos",
@@ -1237,6 +1426,44 @@ const I18N = {
     "statusReady": "A tua colagem está pronta.",
     "statusDrawnOne": "Os serviços de imagens estavam ocupados, por isso a aplicação desenhou 1 imagem sozinha. Clica em “Criar uma nova” para tentares outra vez.",
     "statusDrawnMany": "Os serviços de imagens estavam ocupados, por isso a aplicação desenhou {n} imagens sozinha. Clica em “Criar uma nova” para tentares outra vez.",
+    "talkBtn": "🎙 Fala comigo",
+    "talkTitle": "Fala comigo",
+    "talkIntro": "Diz-me os teus objetivos, os pequenos passos para as próximas duas semanas e como te vais sentir. Diz de que parte da tua vida estás a falar, por exemplo: “Na saúde, o meu objetivo é correr 10k.” Podes dizer tudo de uma vez ou aos poucos.",
+    "talkStart": "Começar a falar",
+    "talkStop": "Parar",
+    "talkLimit": "Até {m} minutos por mensagem de voz",
+    "talkTimeLeft": "Faltam {s} segundos",
+    "talkMaxReached": "Chegaste ao limite de {m} minutos para uma mensagem de voz. Grava outra para acrescentares mais.",
+    "talkUpload": "ou carrega uma mensagem de voz",
+    "talkTypePh": "Ou escreve ou cola aqui o que queres dizer",
+    "talkFill": "Preencher a minha roda",
+    "talkListening": "A ouvir… podes falar",
+    "talkWorking": "A transformar a tua voz em texto…",
+    "talkThinking": "A preencher a tua roda…",
+    "talkDone": "Já está! Acrescentei isto:",
+    "talkNothing": "Não encontrei objetivos, passos nem sentimentos no que disseste. Experimenta dizer de que parte da tua vida estás a falar, por exemplo “Na saúde, o meu objetivo é…”",
+    "talkNoSound": "Não ouvi nada. Verifica o teu microfone e tenta outra vez.",
+    "talkNoMic": "Não consigo usar o microfone. Dá acesso ao microfone no teu navegador, ou carrega antes uma mensagem de voz.",
+    "talkFileTooBig": "Essa mensagem de voz é demasiado grande. Usa uma com menos de {mb} MB.",
+    "talkFileTooLong": "Essa mensagem de voz tem mais de {m} minutos. Usa uma mais curta, ou envia-a em partes.",
+    "talkFileBad": "Esse ficheiro não é uma mensagem de voz que eu consiga usar.",
+    "talkNoService": "O ajudante de voz não está disponível agora (pode ter chegado ao limite diário gratuito). Tenta outra vez mais tarde, ou escreve na roda.",
+    "talkSimple": "O ajudante inteligente não estava disponível, por isso preenchi o que consegui. Confirma a tua roda.",
+    "talkWheelFull": "A roda está cheia ({n} secções), por isso não foi possível acrescentar: {list}",
+    "talkTooLong": "Demasiado longo para caber, experimenta dizer isto em menos palavras: {list}",
+    "talkUndo": "Anular",
+    "talkUndone": "Alterações anuladas",
+    "talkPrivacy": "A tua voz é enviada para um serviço online gratuito que a transforma em texto.",
+    "talkNewSection": "nova secção",
+    "talkYouSaid": "O que ouvi",
+    "talkTips": "A tua roda vai sendo preenchida enquanto falas. Para corrigir algo, basta dizer: «muda isso para…», «apaga a que fala de…» ou «esquece isso».",
+    "talkLiveSlow": "A ouvir… as tuas palavras são adicionadas a cada poucos segundos",
+    "talkAdded": "Adicionado",
+    "talkChanged": "Alterado",
+    "talkDeleted": "Apagado",
+    "talkRenamed": "Novo nome",
+    "talkNotFound": "Não encontrei «{text}» para apagar.",
+    "talkNothingToUndo": "Não há nada para anular.",
     "statusAdjust": "Ajusta as definições abaixo e depois clica em “Criar colagem com estas definições”.",
     "toastPromptReset": "Instrução reposta",
     "toastCollageBlocked": "O teu navegador bloqueou a gravação desta colagem. Clica nela com o botão direito e escolhe “Guardar imagem como”.",
@@ -1249,8 +1476,8 @@ const I18N = {
     "fileMyGoals": "os-meus-objetivos",
     "exampleTitle": "Os objetivos de Sam",
     "exampleAreas": [["Desenvolvimento espiritual", "Meditar todas as manhãs\nPassar um fim de semana num retiro", "Ficar em silêncio 10 minutos ao acordar", "Calma e equilíbrio"], ["Relação amorosa", "Mais tempo de qualidade a dois, sem telemóveis", "Marcar uma noite a dois todas as semanas", "Amor e proximidade"], ["Carreira", "Criar o meu próprio negócio criativo", "Esboçar a minha ideia de negócio e falar sobre ela com 3 pessoas", "Orgulho e liberdade"], ["Família e amigos", "Ver a família todos os meses e ligar mais vezes aos amigos", "Ligar à mãe no domingo", "Ligação aos outros"], ["Saúde", "Correr 10k e dormir 8 horas por noite", "Ir correr duas vezes por semana", "Força e muita energia"], ["Finanças", "Poupar para uma viagem pelo Japão", "Criar uma transferência mensal para a poupança", "Segurança e entusiasmo"], ["Passatempos", "Aprender a tocar guitarra", "Praticar 15 minutos todos os dias", "Alegria"]],
-    "mobileTour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["A tua roda, de perto", "Aqui vês a parte da tua vida em que estás a trabalhar. Desliza para a esquerda ou para a direita para rodar a roda, ou toca num anel para ires logo para ele."], ["Que parte da tua vida", "Esta é a fatia que estás a preencher. Toca no nome para o mudares e usa as setas ‹ e › para andares pela roda."], ["OBJETIVOS, PASSOS, SENTIMENTOS", "Cada fatia tem três anéis. O azul é para os teus objetivos, o laranja para pequenos passos nas próximas duas semanas e o cor-de-rosa para como te vais sentir quando o teu objetivo se realizar. Toca num deles para escreveres."], ["Escreve aqui", "Escreve nesta caixa. As tuas palavras aparecem logo na roda, curvadas para caberem."], ["Seguinte e Voltar", "Toca em Seguinte para ires para o anel seguinte e depois para a parte seguinte da tua vida. Voltar leva-te um passo atrás."], ["Título, assinatura e data", "Toca aqui para mudares o título, assinares o teu nome (ou juntares uma fotografia da tua assinatura verdadeira) e escolheres a data."], ["Vê o cartaz todo", "Toca em “Cartaz completo” para veres tudo de uma vez. Lá, toca em qualquer fatia para voltares a ela e a preencheres."], ["Exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Exportar", "Quando estiveres contente, toca em Exportar para guardares a tua roda como fundo de ecrã do telemóvel ou do computador, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Mais opções", "Toca aqui para escolheres um cartaz para telemóvel ou computador, a cores ou a preto e branco, e para guardares a tua roda num ficheiro ou começares uma nova."], ["Idioma", "Toca na bandeira para escolheres o teu idioma."], ["Já está!", "Toca em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]],
-    "tour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["Os teus OBJETIVOS", "O anel grande de fora é para os teus objetivos. Clica nele e escreve o que adorarias ter nesta parte da tua vida."], ["Os teus PASSOS", "O anel do meio é para pequenos passos que podes dar nas próximas duas semanas para ficares mais perto do teu objetivo."], ["Os teus SENTIMENTOS", "O anel de dentro, ao lado do coração, é para como te vais sentir quando o teu objetivo se realizar. Feliz? Livre? Com orgulho?"], ["Áreas da vida", "Cada fatia é uma parte da tua vida. Clica no nome para lhe dares o nome que quiseres."], ["Escrever numa fatia", "Clica em qualquer fatia e escreve na caixa à direita. Prime Enter para saltares para o anel seguinte, e Enter outra vez para passares à parte seguinte da tua vida."], ["O título", "Clica no título para o mudares."], ["Assina o teu nome", "Clica aqui para assinares. Podes escrever o teu nome ou carregar uma fotografia da tua assinatura verdadeira."], ["A data", "Clica na data para a mudares."], ["Formato", "Escolhe Computador para o teu computador, ou Telemóvel para fazeres uma imagem alta para o teu telemóvel."], ["Cores ou preto e branco", "Escolhe uma roda colorida, ou a preto e branco como uma ficha impressa."], ["Cor de fundo", "Clica aqui para escolheres qualquer cor de fundo para o teu cartaz. O texto muda de cor sozinho para continuar fácil de ler, e Repor leva-te de volta ao original."], ["Mostrar exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Exportar", "Quando estiveres contente, clica em Exportar. Guarda a tua roda como fundo de ecrã do computador ou do telemóvel, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Guarda o teu trabalho", "Clica aqui para guardares a tua roda num ficheiro, voltares a abri-la mais tarde ou começares uma nova. A tua roda também fica guardada neste navegador."], ["Idioma", "Clica na bandeira para escolheres o teu idioma."], ["Já está!", "Clica em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]]
+    "mobileTour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["A tua roda, de perto", "Aqui vês a parte da tua vida em que estás a trabalhar. Desliza para a esquerda ou para a direita para rodar a roda, ou toca num anel para ires logo para ele."], ["Que parte da tua vida", "Esta é a fatia que estás a preencher. Toca no nome para o mudares e usa as setas ‹ e › para andares pela roda."], ["OBJETIVOS, PASSOS, SENTIMENTOS", "Cada fatia tem três anéis. O azul é para os teus objetivos, o laranja para pequenos passos nas próximas duas semanas e o cor-de-rosa para como te vais sentir quando o teu objetivo se realizar. Toca num deles para escreveres."], ["Escreve aqui", "Escreve nesta caixa. As tuas palavras aparecem logo na roda, curvadas para caberem."], ["Seguinte e Voltar", "Toca em Seguinte para ires para o anel seguinte e depois para a parte seguinte da tua vida. Voltar leva-te um passo atrás."], ["Título, assinatura e data", "Toca aqui para mudares o título, assinares o teu nome (ou juntares uma fotografia da tua assinatura verdadeira) e escolheres a data."], ["Vê o cartaz todo", "Toca em “Cartaz completo” para veres tudo de uma vez. Lá, toca em qualquer fatia para voltares a ela e a preencheres."], ["Exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Fala comigo", "Toca no microfone e fala sobre os teus objetivos. A roda vai sendo preenchida enquanto falas. Diz «muda isso» ou «esquece isso» para corrigir."], ["Exportar", "Quando estiveres contente, toca em Exportar para guardares a tua roda como fundo de ecrã do telemóvel ou do computador, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Mais opções", "Toca aqui para escolheres um cartaz para telemóvel ou computador, a cores ou a preto e branco, e para guardares a tua roda num ficheiro ou começares uma nova."], ["Idioma", "Toca na bandeira para escolheres o teu idioma."], ["Já está!", "Toca em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]],
+    "tour": [["Boas-vindas à tua Roda de objetivos", "Vamos ver rapidamente como funciona. Só demora um minuto."], ["Os teus OBJETIVOS", "O anel grande de fora é para os teus objetivos. Clica nele e escreve o que adorarias ter nesta parte da tua vida."], ["Os teus PASSOS", "O anel do meio é para pequenos passos que podes dar nas próximas duas semanas para ficares mais perto do teu objetivo."], ["Os teus SENTIMENTOS", "O anel de dentro, ao lado do coração, é para como te vais sentir quando o teu objetivo se realizar. Feliz? Livre? Com orgulho?"], ["Áreas da vida", "Cada fatia é uma parte da tua vida. Clica no nome para lhe dares o nome que quiseres."], ["Escrever numa fatia", "Clica em qualquer fatia e escreve na caixa à direita. Prime Enter para saltares para o anel seguinte, e Enter outra vez para passares à parte seguinte da tua vida."], ["O título", "Clica no título para o mudares."], ["Assina o teu nome", "Clica aqui para assinares. Podes escrever o teu nome ou carregar uma fotografia da tua assinatura verdadeira."], ["A data", "Clica na data para a mudares."], ["Formato", "Escolhe Computador para o teu computador, ou Telemóvel para fazeres uma imagem alta para o teu telemóvel."], ["Cores ou preto e branco", "Escolhe uma roda colorida, ou a preto e branco como uma ficha impressa."], ["Cor de fundo", "Clica aqui para escolheres qualquer cor de fundo para o teu cartaz. O texto muda de cor sozinho para continuar fácil de ler, e Repor leva-te de volta ao original."], ["Mostrar exemplo", "Marca isto para veres uma roda já preenchida e teres ideias. Desmarca para voltares à tua. A tua roda fica guardada em segurança."], ["Fala comigo", "Clica aqui e fala sobre os teus objetivos. A roda vai sendo preenchida enquanto falas. Diz «muda isso» ou «esquece isso» para corrigir. Podes dizer tudo de uma vez ou um bocadinho de cada vez."], ["Exportar", "Quando estiveres contente, clica em Exportar. Guarda a tua roda como fundo de ecrã do computador ou do telemóvel, ou deixa a IA criar uma colagem com uma imagem para cada um dos teus objetivos."], ["Guarda o teu trabalho", "Clica aqui para guardares a tua roda num ficheiro, voltares a abri-la mais tarde ou começares uma nova. A tua roda também fica guardada neste navegador."], ["Idioma", "Clica na bandeira para escolheres o teu idioma."], ["Já está!", "Clica em Começar sempre que quiseres para veres esta visita outra vez. Diverte-te a sonhar em grande!"]]
   },
   el: {
     "appName": "Τροχός στόχων",
@@ -1423,6 +1650,44 @@ const I18N = {
     "statusReady": "Το κολάζ σου είναι έτοιμο.",
     "statusDrawnOne": "Οι υπηρεσίες εικόνων ήταν απασχολημένες, οπότε η εφαρμογή ζωγράφισε μόνη της 1 εικόνα. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
     "statusDrawnMany": "Οι υπηρεσίες εικόνων ήταν απασχολημένες, οπότε η εφαρμογή ζωγράφισε μόνη της {n} εικόνες. Πάτα «Φτιάξε νέο» για να δοκιμάσεις ξανά.",
+    "talkBtn": "🎙 Μίλα μου",
+    "talkTitle": "Μίλα μου",
+    "talkIntro": "Πες μου τους στόχους σου, τα μικρά βήματα για τις επόμενες δύο εβδομάδες και πώς θα νιώθεις. Πες ποιον τομέα της ζωής σου εννοείς, για παράδειγμα: «Στην υγεία, ο στόχος μου είναι να τρέξω 10k.» Πες τα όλα μαζί ή λίγα λίγα.",
+    "talkStart": "Ξεκίνα να μιλάς",
+    "talkStop": "Σταμάτα",
+    "talkLimit": "Έως {m} λεπτά για κάθε φωνητικό μήνυμα",
+    "talkTimeLeft": "Μένουν {s} δευτερόλεπτα",
+    "talkMaxReached": "Αυτό είναι το όριο των {m} λεπτών για ένα φωνητικό μήνυμα. Ηχογράφησε κι άλλο για να προσθέσεις περισσότερα.",
+    "talkUpload": "ή ανέβασε ένα φωνητικό μήνυμα",
+    "talkTypePh": "Ή γράψε ή επικόλλησε εδώ αυτό που θέλεις να πεις",
+    "talkFill": "Συμπλήρωσε τον τροχό μου",
+    "talkListening": "Ακούω… μίλα τώρα",
+    "talkWorking": "Κάνω τη φωνή σου κείμενο…",
+    "talkThinking": "Συμπληρώνω τον τροχό σου…",
+    "talkDone": "Έτοιμο! Αυτά πρόσθεσα:",
+    "talkNothing": "Δεν βρήκα στόχους, βήματα ή συναισθήματα σε αυτό. Δοκίμασε να πεις ποιον τομέα της ζωής σου εννοείς, για παράδειγμα «Στην υγεία, ο στόχος μου είναι…»",
+    "talkNoSound": "Δεν άκουσα τίποτα. Έλεγξε το μικρόφωνό σου και δοκίμασε ξανά.",
+    "talkNoMic": "Δεν μπορώ να χρησιμοποιήσω το μικρόφωνο. Επίτρεψε την πρόσβαση στο μικρόφωνο από τον φυλλομετρητή σου ή ανέβασε ένα φωνητικό μήνυμα.",
+    "talkFileTooBig": "Αυτό το φωνητικό μήνυμα είναι πολύ μεγάλο. Χρησιμοποίησε ένα κάτω από {mb} MB.",
+    "talkFileTooLong": "Αυτό το φωνητικό μήνυμα κρατάει πάνω από {m} λεπτά. Χρησιμοποίησε ένα πιο σύντομο ή στείλ' το σε κομμάτια.",
+    "talkFileBad": "Αυτό το αρχείο δεν είναι φωνητικό μήνυμα που μπορώ να χρησιμοποιήσω.",
+    "talkNoService": "Η βοήθεια φωνής δεν είναι διαθέσιμη αυτή τη στιγμή (ίσως έφτασε το δωρεάν ημερήσιο όριό της). Δοκίμασε ξανά αργότερα ή γράψε στον τροχό.",
+    "talkSimple": "Η έξυπνη βοήθεια δεν ήταν διαθέσιμη, οπότε συμπλήρωσα ό,τι μπόρεσα. Ρίξε μια ματιά στον τροχό σου.",
+    "talkWheelFull": "Ο τροχός είναι γεμάτος ({n} ενότητες), οπότε αυτά δεν μπόρεσαν να προστεθούν: {list}",
+    "talkTooLong": "Είναι πολύ μεγάλο για να χωρέσει, δοκίμασε να το πεις πιο σύντομα: {list}",
+    "talkUndo": "Αναίρεση",
+    "talkUndone": "Οι αλλαγές αναιρέθηκαν",
+    "talkPrivacy": "Η φωνή σου στέλνεται σε μια δωρεάν υπηρεσία στο διαδίκτυο για να γίνει κείμενο.",
+    "talkNewSection": "νέα ενότητα",
+    "talkYouSaid": "Τι άκουσα",
+    "talkTips": "Ο τροχός σου συμπληρώνεται όσο μιλάς. Για να διορθώσεις κάτι, απλώς πες το: «άλλαξέ το σε…», «σβήσε αυτό για…» ή «ξέχνα το».",
+    "talkLiveSlow": "Ακούω… τα λόγια σου προστίθενται κάθε λίγα δευτερόλεπτα",
+    "talkAdded": "Προστέθηκε",
+    "talkChanged": "Άλλαξε",
+    "talkDeleted": "Σβήστηκε",
+    "talkRenamed": "Νέο όνομα",
+    "talkNotFound": "Δεν βρήκα το «{text}» για να το σβήσω.",
+    "talkNothingToUndo": "Δεν υπάρχει κάτι για αναίρεση.",
     "statusAdjust": "Άλλαξε τις ρυθμίσεις παρακάτω και μετά πάτα «Φτιάξε κολάζ με αυτές τις ρυθμίσεις».",
     "toastPromptReset": "Η οδηγία επανήλθε",
     "toastCollageBlocked": "Ο φυλλομετρητής σου εμπόδισε την αποθήκευση αυτού του κολάζ. Κάνε δεξί κλικ πάνω του και διάλεξε «Αποθήκευση εικόνας ως».",
@@ -1435,8 +1700,8 @@ const I18N = {
     "fileMyGoals": "oi-stochoi-mou",
     "exampleTitle": "Οι στόχοι μου",
     "exampleAreas": [["Πνευματική ανάπτυξη", "Να κάνω διαλογισμό κάθε πρωί\nΝα περάσω ένα Σαββατοκύριακο σε retreat", "Να κάθομαι ήσυχα 10 λεπτά μόλις ξυπνάω", "Ηρεμία και ισορροπία"], ["Σχέση ζευγαριού", "Περισσότερος ποιοτικός χρόνος μαζί, χωρίς κινητά", "Να κανονίσω μια βραδινή έξοδο για τους δυο μας κάθε εβδομάδα", "Αγάπη και εγγύτητα"], ["Καριέρα", "Να ξεκινήσω τη δική μου δημιουργική επιχείρηση", "Να σκιτσάρω την ιδέα μου και να τη συζητήσω με 3 ανθρώπους", "Περηφάνια και ελευθερία"], ["Φίλοι & οικογένεια", "Να βλέπω την οικογένεια κάθε μήνα και να παίρνω πιο συχνά τηλέφωνο τους φίλους μου", "Να πάρω τη μαμά τηλέφωνο την Κυριακή", "Σύνδεση"], ["Υγεία", "Να τρέξω 10k και να κοιμάμαι 8 ώρες κάθε βράδυ", "Να τρέχω δύο φορές την εβδομάδα", "Δύναμη και ενέργεια"], ["Οικονομικά", "Να μαζέψω χρήματα για ένα ταξίδι στην Ιαπωνία", "Να ορίσω πάγια μηνιαία μεταφορά για αποταμίευση", "Ασφάλεια και ενθουσιασμός"], ["Χόμπι", "Να μάθω κιθάρα", "Να κάνω εξάσκηση 15 λεπτά κάθε μέρα", "Χαρά"]],
-    "mobileTour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Ο τροχός σου από κοντά", "Εδώ βλέπεις το κομμάτι της ζωής σου που γράφεις τώρα. Σύρε αριστερά ή δεξιά για να γυρίσεις τον τροχό, ή πάτα έναν κύκλο για να πας κατευθείαν εκεί."], ["Ποιο κομμάτι της ζωής σου", "Αυτό είναι το κομμάτι που συμπληρώνεις. Πάτα το όνομα για να το αλλάξεις, και χρησιμοποίησε τα βελάκια ‹ και › για να κινηθείς γύρω από τον τροχό."], ["ΣΤΟΧΟΙ, ΒΗΜΑΤΑ, ΣΥΝΑΙΣΘΗΜΑΤΑ", "Κάθε κομμάτι έχει τρεις κύκλους. Ο μπλε είναι για τους στόχους σου, ο πορτοκαλί για μικρά βήματα τις επόμενες δύο εβδομάδες, και ο ροζ για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Πάτα έναν για να γράψεις μέσα."], ["Γράψε εδώ", "Γράψε σε αυτό το κουτί. Οι λέξεις σου εμφανίζονται αμέσως στον τροχό, λυγισμένες για να χωράνε."], ["Επόμενο και Πίσω", "Πάτα Επόμενο για να πας στον επόμενο κύκλο και μετά στο επόμενο κομμάτι της ζωής σου. Το Πίσω σε γυρίζει ένα βήμα πίσω."], ["Τίτλος, υπογραφή και ημερομηνία", "Πάτα εδώ για να αλλάξεις τον τίτλο, να υπογράψεις με το όνομά σου (ή να βάλεις φωτογραφία της αληθινής σου υπογραφής) και να βάλεις ημερομηνία."], ["Δες όλη την αφίσα", "Πάτα «Όλη η αφίσα» για να τα δεις όλα μαζί. Εκεί πάτα όποιο κομμάτι θέλεις για να γυρίσεις και να το συμπληρώσεις."], ["Παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, πάτα Εξαγωγή για να αποθηκεύσεις τον τροχό σου ως φόντο για το κινητό ή τον υπολογιστή, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Περισσότερες επιλογές", "Πάτα εδώ για να διαλέξεις αφίσα για κινητό ή υπολογιστή, έγχρωμη ή ασπρόμαυρη, και για να αποθηκεύσεις τον τροχό σου σε αρχείο ή να ξεκινήσεις έναν καινούργιο."], ["Γλώσσα", "Πάτα τη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Πάτα Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]],
-    "tour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Οι ΣΤΟΧΟΙ σου", "Ο μεγάλος εξωτερικός κύκλος είναι για τους στόχους σου. Κάνε κλικ πάνω του και γράψε τι θα ήθελες πολύ να έχεις σε αυτό το κομμάτι της ζωής σου."], ["Τα ΒΗΜΑΤΑ σου", "Ο μεσαίος κύκλος είναι για μικρά βήματα που μπορείς να κάνεις τις επόμενες δύο εβδομάδες για να πλησιάσεις τον στόχο σου."], ["Τα ΣΥΝΑΙΣΘΗΜΑΤΑ σου", "Ο εσωτερικός κύκλος, δίπλα στην καρδιά, είναι για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Χαρά; Ελευθερία; Περηφάνια;"], ["Τομείς ζωής", "Κάθε κομμάτι είναι ένα μέρος της ζωής σου. Κάνε κλικ στο όνομα για να το αλλάξεις σε ό,τι θέλεις."], ["Γράψε σε ένα κομμάτι", "Κάνε κλικ σε όποιο κομμάτι θέλεις και γράψε στο κουτί δεξιά. Πάτα Enter για να πας στον επόμενο κύκλο, και ξανά Enter για να πας στο επόμενο κομμάτι της ζωής σου."], ["Ο τίτλος", "Κάνε κλικ στον τίτλο για να τον αλλάξεις."], ["Υπόγραψε", "Κάνε κλικ εδώ για να υπογράψεις. Μπορείς να γράψεις το όνομά σου ή να ανεβάσεις μια φωτογραφία της αληθινής σου υπογραφής."], ["Η ημερομηνία", "Κάνε κλικ στην ημερομηνία για να την αλλάξεις."], ["Μορφή", "Διάλεξε Υπολογιστής για τον υπολογιστή σου, ή Κινητό για να φτιάξεις μια ψηλή εικόνα για το κινητό σου."], ["Έγχρωμο ή ασπρόμαυρο", "Διάλεξε έναν πολύχρωμο τροχό, ή ασπρόμαυρο σαν τυπωμένο φύλλο εργασίας."], ["Χρώμα φόντου", "Κάνε κλικ εδώ για να διαλέξεις όποιο χρώμα φόντου θέλεις για την αφίσα σου. Τα γράμματα αλλάζουν χρώμα μόνα τους για να διαβάζονται εύκολα, και η Επαναφορά σε γυρίζει στο αρχικό."], ["Δείξε παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, κάνε κλικ στην Εξαγωγή. Αποθήκευσε τον τροχό σου ως φόντο για τον υπολογιστή ή το κινητό σου, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Αποθήκευσε τη δουλειά σου", "Κάνε κλικ εδώ για να αποθηκεύσεις τον τροχό σου σε αρχείο, να τον ανοίξεις ξανά αργότερα ή να ξεκινήσεις έναν καινούργιο. Ο τροχός σου φυλάγεται επίσης σε αυτόν τον φυλλομετρητή."], ["Γλώσσα", "Κάνε κλικ στη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Κάνε κλικ στο Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]]
+    "mobileTour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Ο τροχός σου από κοντά", "Εδώ βλέπεις το κομμάτι της ζωής σου που γράφεις τώρα. Σύρε αριστερά ή δεξιά για να γυρίσεις τον τροχό, ή πάτα έναν κύκλο για να πας κατευθείαν εκεί."], ["Ποιο κομμάτι της ζωής σου", "Αυτό είναι το κομμάτι που συμπληρώνεις. Πάτα το όνομα για να το αλλάξεις, και χρησιμοποίησε τα βελάκια ‹ και › για να κινηθείς γύρω από τον τροχό."], ["ΣΤΟΧΟΙ, ΒΗΜΑΤΑ, ΣΥΝΑΙΣΘΗΜΑΤΑ", "Κάθε κομμάτι έχει τρεις κύκλους. Ο μπλε είναι για τους στόχους σου, ο πορτοκαλί για μικρά βήματα τις επόμενες δύο εβδομάδες, και ο ροζ για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Πάτα έναν για να γράψεις μέσα."], ["Γράψε εδώ", "Γράψε σε αυτό το κουτί. Οι λέξεις σου εμφανίζονται αμέσως στον τροχό, λυγισμένες για να χωράνε."], ["Επόμενο και Πίσω", "Πάτα Επόμενο για να πας στον επόμενο κύκλο και μετά στο επόμενο κομμάτι της ζωής σου. Το Πίσω σε γυρίζει ένα βήμα πίσω."], ["Τίτλος, υπογραφή και ημερομηνία", "Πάτα εδώ για να αλλάξεις τον τίτλο, να υπογράψεις με το όνομά σου (ή να βάλεις φωτογραφία της αληθινής σου υπογραφής) και να βάλεις ημερομηνία."], ["Δες όλη την αφίσα", "Πάτα «Όλη η αφίσα» για να τα δεις όλα μαζί. Εκεί πάτα όποιο κομμάτι θέλεις για να γυρίσεις και να το συμπληρώσεις."], ["Παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Μίλα μου", "Πάτα το μικρόφωνο και απλώς μίλα για τους στόχους σου. Ο τροχός συμπληρώνεται όσο μιλάς. Πες «άλλαξέ το» ή «ξέχνα το» για να διορθώσεις κάτι."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, πάτα Εξαγωγή για να αποθηκεύσεις τον τροχό σου ως φόντο για το κινητό ή τον υπολογιστή, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Περισσότερες επιλογές", "Πάτα εδώ για να διαλέξεις αφίσα για κινητό ή υπολογιστή, έγχρωμη ή ασπρόμαυρη, και για να αποθηκεύσεις τον τροχό σου σε αρχείο ή να ξεκινήσεις έναν καινούργιο."], ["Γλώσσα", "Πάτα τη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Πάτα Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]],
+    "tour": [["Καλώς ήρθες στον Τροχό στόχων σου", "Ας δούμε γρήγορα πώς δουλεύει. Θέλει μόνο ένα λεπτό."], ["Οι ΣΤΟΧΟΙ σου", "Ο μεγάλος εξωτερικός κύκλος είναι για τους στόχους σου. Κάνε κλικ πάνω του και γράψε τι θα ήθελες πολύ να έχεις σε αυτό το κομμάτι της ζωής σου."], ["Τα ΒΗΜΑΤΑ σου", "Ο μεσαίος κύκλος είναι για μικρά βήματα που μπορείς να κάνεις τις επόμενες δύο εβδομάδες για να πλησιάσεις τον στόχο σου."], ["Τα ΣΥΝΑΙΣΘΗΜΑΤΑ σου", "Ο εσωτερικός κύκλος, δίπλα στην καρδιά, είναι για το πώς θα νιώσεις όταν ο στόχος σου γίνει πραγματικότητα. Χαρά; Ελευθερία; Περηφάνια;"], ["Τομείς ζωής", "Κάθε κομμάτι είναι ένα μέρος της ζωής σου. Κάνε κλικ στο όνομα για να το αλλάξεις σε ό,τι θέλεις."], ["Γράψε σε ένα κομμάτι", "Κάνε κλικ σε όποιο κομμάτι θέλεις και γράψε στο κουτί δεξιά. Πάτα Enter για να πας στον επόμενο κύκλο, και ξανά Enter για να πας στο επόμενο κομμάτι της ζωής σου."], ["Ο τίτλος", "Κάνε κλικ στον τίτλο για να τον αλλάξεις."], ["Υπόγραψε", "Κάνε κλικ εδώ για να υπογράψεις. Μπορείς να γράψεις το όνομά σου ή να ανεβάσεις μια φωτογραφία της αληθινής σου υπογραφής."], ["Η ημερομηνία", "Κάνε κλικ στην ημερομηνία για να την αλλάξεις."], ["Μορφή", "Διάλεξε Υπολογιστής για τον υπολογιστή σου, ή Κινητό για να φτιάξεις μια ψηλή εικόνα για το κινητό σου."], ["Έγχρωμο ή ασπρόμαυρο", "Διάλεξε έναν πολύχρωμο τροχό, ή ασπρόμαυρο σαν τυπωμένο φύλλο εργασίας."], ["Χρώμα φόντου", "Κάνε κλικ εδώ για να διαλέξεις όποιο χρώμα φόντου θέλεις για την αφίσα σου. Τα γράμματα αλλάζουν χρώμα μόνα τους για να διαβάζονται εύκολα, και η Επαναφορά σε γυρίζει στο αρχικό."], ["Δείξε παράδειγμα", "Βάλε τικ εδώ για να δεις έναν τροχό που είναι ήδη συμπληρωμένος, για ιδέες. Βγάλε το τικ για να γυρίσεις στον δικό σου. Ο δικός σου τροχός μένει ασφαλής."], ["Μίλα μου", "Κάνε κλικ εδώ και απλώς μίλα για τους στόχους σου. Ο τροχός συμπληρώνεται όσο μιλάς. Πες «άλλαξέ το» ή «ξέχνα το» για να διορθώσεις κάτι. Μπορείς να τα πεις όλα μαζί ή λίγα λίγα."], ["Εξαγωγή", "Όταν σου αρέσει το αποτέλεσμα, κάνε κλικ στην Εξαγωγή. Αποθήκευσε τον τροχό σου ως φόντο για τον υπολογιστή ή το κινητό σου, ή άφησε την AI να φτιάξει ένα κολάζ με μια εικόνα για κάθε στόχο σου."], ["Αποθήκευσε τη δουλειά σου", "Κάνε κλικ εδώ για να αποθηκεύσεις τον τροχό σου σε αρχείο, να τον ανοίξεις ξανά αργότερα ή να ξεκινήσεις έναν καινούργιο. Ο τροχός σου φυλάγεται επίσης σε αυτόν τον φυλλομετρητή."], ["Γλώσσα", "Κάνε κλικ στη σημαία για να διαλέξεις τη γλώσσα σου."], ["Αυτό ήταν!", "Κάνε κλικ στο Ξεκίνα όποτε θέλεις για να δεις ξανά αυτή την ξενάγηση. Καλή διασκέδαση και κάνε μεγάλα όνειρα!"]]
   }
 };
 const LANGS = [['en','English','en-GB'],['es','Español','es-ES'],['fr','Français','fr-FR'],['pt','Português','pt-PT'],['el','Ελληνικά','el-GR']];
@@ -2761,6 +3026,381 @@ cDownload.addEventListener('click',()=>{
   catch(e){ toast(t('toastCollageBlocked')); }
 });
 
+// ---------- talk to me: voice notes fill in the wheel as you speak ----------
+const TALK_MAX_SEC = 180, TALK_MAX_MB = 15;
+const talkDlg=$('#talkDlg'), tkMic=$('#tkMic'), tkStatus=$('#tkStatus'), tkFeed=$('#tkFeed'), tkText=$('#tkText');
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const talk = {on:false, mode:null, sec:0, timer:0, rec:null, stream:null, mr:null, ac:null, poll:0, pending:'', flushT:0,
+  queue:Promise.resolve(), busy:0, undo:[], last:null, context:'', msg:null, heardAny:false, noSR:false, helperFails:0, warnedSimple:false};
+const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const RING_TAB = {goals:'tabGoals', steps:'tabSteps', feel:'tabFeel'};
+const normTxt = s => String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const splitItems = s => String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const cleanItem = s => { let x=String(s||'').replace(/^[\s\-•*·–]+/,'').replace(/[.。;,\s]+$/,'').trim().slice(0,140); return x ? x[0].toLocaleUpperCase(locale())+x.slice(1) : ''; };
+
+function talkTexts(){
+  $('#tkLimit').textContent=t('talkLimit',{m:TALK_MAX_SEC/60});
+  $('#tkMaxT').textContent=mmss(TALK_MAX_SEC);
+  $('#tkMicLabel').textContent=t(talk.on ? 'talkStop' : 'talkStart');
+  talkStatus();
+}
+function talkSay(msg, kind, key){ talk.msg = msg ? {msg, kind:kind||'', key} : null; talkStatus(); }
+function talkStatus(){
+  let msg='', kind='';
+  if(talk.msg){ msg=talk.msg.msg; kind=talk.msg.kind; }
+  else if(talk.busy) msg=t(talk.busyKind==='transcribe' ? 'talkWorking' : 'talkThinking');
+  else if(talk.on) msg=t(talk.mode==='seg' ? 'talkLiveSlow' : 'talkListening');
+  tkStatus.textContent=msg; tkStatus.className='cstatus'+(kind ? ' '+kind : '');
+}
+function talkFeedAdd(html, cls){
+  const li=document.createElement('li'); li.className='fresh'+(cls?' '+cls:''); li.innerHTML=html; tkFeed.prepend(li);
+  while(tkFeed.children.length>40) tkFeed.lastChild.remove();
+  syncLive();
+  setTimeout(()=>li.classList.remove('fresh'),600);
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+function openTalk(){
+  if(exampleOn){ toast(t(mqMobile.matches ? 'toastExampleEditMobile' : 'toastExampleEdit')); return; }
+  closeMenus(); closePop(); if(dlg.open) dlg.close();
+  talk.helperFails=0;
+  if(mqMobile.matches){ document.activeElement && document.activeElement.blur && document.activeElement.blur(); setMView('fill'); }
+  appEl.classList.add('talking'); syncLive();
+  talkTexts(); talkDlg.show(); sheetPad(); requestAnimationFrame(relayout);
+  tkMic.focus();
+}
+function talkClose(){
+  if(talk.on) talkStop();
+  talkFlush();
+  if(talkDlg.open) talkDlg.close();
+  appEl.classList.remove('talking'); appEl.style.paddingBottom='';
+  if(mqMobile.matches) select(sel.area, sel.ring||'goals', false);
+  requestAnimationFrame(relayout);
+}
+// phones: keep the close-up wheel visible above the talk panel
+function sheetPad(){ if(!mqMobile.matches || !talkDlg.open){ appEl.style.paddingBottom=''; return; } appEl.style.paddingBottom=(talkDlg.offsetHeight+16)+'px'; }
+new ResizeObserver(()=>{ if(talkDlg.open){ const before=appEl.style.paddingBottom; sheetPad(); if(appEl.style.paddingBottom!==before) requestAnimationFrame(relayout); } }).observe(talkDlg);
+$('#talkBtn').addEventListener('click',openTalk);
+$('#mTalkBtn').addEventListener('click',openTalk);
+$('#tkClose').addEventListener('click',talkClose);
+$('#tkDone').addEventListener('click',talkClose);
+talkDlg.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); talkClose(); } });
+talkDlg.addEventListener('close',()=>{ if(talk.on) talkStop(); appEl.classList.remove('talking'); appEl.style.paddingBottom=''; });
+
+// ----- recording -----
+tkMic.addEventListener('click',()=>{ talk.on ? talkStop() : talkStart(); });
+function syncLive(){ talkDlg.classList.toggle('rec',talk.on); talkDlg.classList.toggle('live',talk.on || tkFeed.children.length>0); }
+function syncMic(){ syncLive(); tkMic.setAttribute('aria-pressed',String(talk.on)); $('#tkMicLabel').textContent=t(talk.on ? 'talkStop' : 'talkStart'); talkStatus(); }
+function talkTick(){
+  $('#tkTime').textContent=mmss(talk.sec); $('#tkBar').style.width=(100*talk.sec/TALK_MAX_SEC)+'%';
+  const left=TALK_MAX_SEC-talk.sec;
+  if(talk.on && left<=15 && left>0) talkSay(t('talkTimeLeft',{s:left}),'warn','left');
+  if(talk.on && left<=0){ talkStop(); talkSay(t('talkMaxReached',{m:TALK_MAX_SEC/60}),'warn'); }
+}
+async function talkStart(){
+  if(talk.on || exampleOn) return;
+  talk.on=true; talk.sec=0; talk.heardAny=false; talk.msg=null;
+  $('#tkHeardText').textContent=''; $('#tkInterim').textContent=''; $('#tkHeard').hidden=true;
+  syncMic(); talkTick();
+  clearInterval(talk.timer); talk.timer=setInterval(()=>{ talk.sec++; talkTick(); },1000);
+  if(SpeechRec && !talk.noSR) startSR(); else await startSeg();
+}
+function talkStop(){
+  if(!talk.on) return;
+  talk.on=false; clearInterval(talk.timer);
+  if(talk.msg && talk.msg.key==='left') talkSay(null);
+  if(talk.mode==='sr' && talk.rec){ try{ talk.rec.stop(); }catch(e){} }
+  if(talk.mode==='seg') stopSeg();
+  syncMic();
+  setTimeout(()=>{ talkFlush(); if(!talk.heardAny && !talk.busy && !talk.msg) talkSay(t('talkNoSound'),'warn'); },talk.mode==='seg' ? 2500 : 1200);
+}
+function showHeard(final, interim){
+  const box=$('#tkHeard'), txt=$('#tkHeardText');
+  if(final) txt.textContent=(txt.textContent ? txt.textContent+' ' : '')+final;
+  if(interim!==undefined) $('#tkInterim').textContent=interim;
+  box.hidden=!(txt.textContent || $('#tkInterim').textContent); box.scrollTop=box.scrollHeight;
+}
+// Live text from the browser's own speech recognition (Chrome, Edge, Safari)
+function startSR(){
+  talk.mode='sr'; talk.srErr=null;
+  const r=new SpeechRec(); talk.rec=r;
+  r.lang=(LANGS.find(l=>l[0]===lang)||[])[2]||'en-GB'; r.continuous=true; r.interimResults=true;
+  r.onresult=e=>{ let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){ const res=e.results[i], txt=res[0].transcript;
+      if(res.isFinal) heard(txt); else interim+=txt; }
+    showHeard('', interim); };
+  r.onerror=e=>{ talk.srErr=e.error; };
+  r.onend=()=>{
+    if(talk.rec!==r) return;
+    if(!talk.on){ talk.rec=null; showHeard('', ''); talkFlush(); return; }
+    const err=talk.srErr; talk.srErr=null;
+    if(err==='not-allowed' || err==='audio-capture'){ talk.rec=null; talkStop(); talkSay(t('talkNoMic'),'err'); return; }
+    if(err==='network' || err==='service-not-allowed' || err==='language-not-supported'){ talk.rec=null; talk.noSR=true; startSeg(); return; }
+    try{ r.start(); }catch(e){ talk.rec=null; talk.noSR=true; startSeg(); }
+  };
+  try{ r.start(); }catch(e){ talk.rec=null; talk.noSR=true; startSeg(); }
+}
+function heard(txt){
+  txt=String(txt||'').trim(); if(!txt) return;
+  talk.heardAny=true; if(talk.msg && talk.msg.msg===t('talkNoSound')) talkSay(null);
+  showHeard(txt);
+  talk.pending=(talk.pending ? talk.pending+' ' : '')+txt;
+  clearTimeout(talk.flushT);
+  talk.flushT=setTimeout(talkFlush, talk.pending.length>220 ? 0 : 900);
+}
+function talkFlush(){ clearTimeout(talk.flushT); const chunk=talk.pending.trim(); talk.pending=''; if(chunk) enqueue(()=>interpretAndApply(chunk)); }
+function enqueue(job){ talk.queue=talk.queue.then(job).catch(e=>{ console.warn('talk',e); }); return talk.queue; }
+
+// No live recognition (Firefox), or it failed: record short pieces, split at pauses, and turn each into text online
+async function startSeg(){
+  talk.mode='seg'; talkStatus();
+  if(!navigator.mediaDevices || !window.MediaRecorder){ talkStop(); talkSay(t('talkNoMic'),'err'); return; }
+  try{ talk.stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ talk.on=false; clearInterval(talk.timer); syncMic(); talkSay(t('talkNoMic'),'err'); return; }
+  if(!talk.on){ stopSeg(); return; }
+  try{ const AC=window.AudioContext||window.webkitAudioContext; talk.ac=new AC(); const an=talk.ac.createAnalyser(); an.fftSize=1024;
+    talk.ac.createMediaStreamSource(talk.stream).connect(an); talk.an=an; talk.buf=new Uint8Array(an.fftSize); }catch(e){ talk.an=null; }
+  newSegment();
+  clearInterval(talk.poll); talk.poll=setInterval(segPoll,150);
+}
+function newSegment(){
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))||'';
+  let mr; try{ mr=new MediaRecorder(talk.stream, mime ? {mimeType:mime} : undefined); }catch(e){ mr=new MediaRecorder(talk.stream); }
+  const parts=[], voiced={v:!talk.an};
+  mr.ondataavailable=e=>{ if(e.data && e.data.size) parts.push(e.data); };
+  mr.onstop=()=>{ if(!voiced.v || !parts.length) return; const blob=new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}); enqueue(()=>transcribeAndApply(blob,true)); };
+  talk.mr=mr; talk.seg={start:Date.now(), quietSince:Date.now(), voiced}; mr.start();
+}
+function segPoll(){
+  if(!talk.mr || !talk.seg) return;
+  const now=Date.now(), sg=talk.seg;
+  if(talk.an){ talk.an.getByteTimeDomainData(talk.buf); let sum=0; for(const v of talk.buf){ const d=(v-128)/128; sum+=d*d; }
+    if(Math.sqrt(sum/talk.buf.length)>.035){ sg.voiced.v=true; sg.quietSince=now; } }
+  const age=now-sg.start, quiet=now-sg.quietSince;
+  if((sg.voiced.v && ((age>4000 && quiet>900) || age>20000)) || (!sg.voiced.v && age>20000)){ try{ talk.mr.stop(); }catch(e){} if(talk.on) newSegment(); }
+}
+function stopSeg(){
+  clearInterval(talk.poll);
+  if(talk.mr && talk.mr.state!=='inactive'){ try{ talk.mr.stop(); }catch(e){} }
+  talk.mr=null; talk.seg=null;
+  if(talk.stream){ talk.stream.getTracks().forEach(tr=>tr.stop()); talk.stream=null; }
+  if(talk.ac){ try{ talk.ac.close(); }catch(e){} talk.ac=null; }
+}
+
+// ----- the online helper (our free Cloudflare Worker) -----
+async function helperFetch(path, opts, ms){
+  const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),ms);
+  try{
+    const r=await fetch(IMAGE_WORKER+path, Object.assign({signal:ac.signal}, opts));
+    if(!(r.headers.get('content-type')||'').includes('json')) throw new Error('helper not updated');
+    const j=await r.json(); if(!r.ok) throw new Error(j && j.error || 'HTTP '+r.status);
+    return j;
+  } finally { clearTimeout(timer); }
+}
+async function transcribeAndApply(blob, live){
+  talk.busy++; talk.busyKind='transcribe'; talkStatus();
+  let text='';
+  try{ const j=await helperFetch('transcribe?lang='+lang, {method:'POST', body:blob, headers:{'Content-Type':blob.type||'audio/webm'}}, 90000); text=String(j.text||'').trim(); }
+  catch(e){ talk.busy--; talkSay(t('talkNoService'),'err'); return; }
+  talk.busy--; talkStatus();
+  if(!text){ if(!live) talkSay(t('talkNoSound'),'warn'); return; }
+  talk.heardAny=true; showHeard(text);
+  await interpretAndApply(text, !live);
+}
+async function interpretAndApply(text, explicit){
+  talk.busy++; talk.busyKind='think'; talkStatus();
+  let res=null, simple=false;
+  try{
+    if(talk.helperFails>=2) throw new Error('helper down');
+    res=await helperFetch('interpret', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+      lang, text, before:talk.context, last:talk.last, maxAreas:MAX_AREAS,
+      wheel:{title:state.title, name:state.name, areas:state.areas.map(a=>({name:a.name, goals:a.goals, steps:a.steps, feel:a.feel}))}})}, 45000);
+    if(!res || !Array.isArray(res.ops)) throw new Error('bad answer');
+    talk.helperFails=0;
+  }catch(e){ talk.helperFails++; res=localInterpret(text); simple=true; }
+  talk.busy--;
+  applyOps(res, explicit);
+  talk.context=(talk.context+' '+text).slice(-600);
+  if(simple && !talk.warnedSimple){ talk.warnedSimple=true; talkSay(t('talkSimple'),'warn'); }
+  talkStatus();
+}
+
+// ----- applying changes (one undo step per bit of speech) -----
+function talkSnap(){ return {title:state.title, name:state.name, areas:allAreas.map(a=>Object.assign({},a)), rm:allAreas.map((a,i)=>removed.has(a)?i:-1).filter(i=>i>=0), sel:Object.assign({},sel)}; }
+function talkRestore(sn){
+  state.title=sn.title; state.name=sn.name;
+  allAreas=sn.areas.map(a=>Object.assign({},a)); removed=new Set(sn.rm.map(i=>allAreas[i]));
+  state.areas=allAreas.filter(a=>!removed.has(a)); syncRemoved(); persist();
+  const n=state.areas.length; talkShow(Math.min(sn.sel.area===null ? 0 : sn.sel.area, n-1), sn.sel.ring||'goals');
+}
+function talkUndo(){
+  if(!talk.undo.length){ talkSay(t('talkNothingToUndo')); return false; }
+  talkRestore(talk.undo.pop()); talk.last=null;
+  $('#tkUndo').disabled=!talk.undo.length;
+  talkFeedAdd(`<span>↶ ${esc(t('talkUndone'))}</span>`);
+  return true;
+}
+$('#tkUndo').addEventListener('click',()=>{ enqueue(async()=>{ talkUndo(); }); });
+function findArea(name){
+  const n=normTxt(name); if(!n) return -1;
+  let i=state.areas.findIndex(a=>normTxt(a.name)===n); if(i>=0) return i;
+  const back=allAreas.find(a=>removed.has(a) && normTxt(a.name)===n);
+  if(back){ removed.delete(back); state.areas=allAreas.filter(a=>!removed.has(a)); syncRemoved(); return state.areas.indexOf(back); }
+  if(n.length>=3) i=state.areas.findIndex(a=>{ const m=normTxt(a.name); return m.length>=3 && (m.includes(n) || n.includes(m)); });
+  return i;
+}
+function addArea(name){
+  if(allAreas.length>=MAX_AREAS) return -1;
+  const used=new Set(allAreas.map(a=>a.c)); let c=-1;
+  for(let k=0;k<PALETTE.length;k++) if(!used.has(k)){ c=k; break; }
+  if(c<0) return -1;
+  const a={name:cleanItem(name).slice(0,40), c, goals:'', steps:'', feel:''};
+  allAreas.push(a); state.areas=allAreas.filter(x=>!removed.has(x));
+  return state.areas.indexOf(a);
+}
+function matchItem(items, text){
+  const n=normTxt(text); if(!n) return -1;
+  let i=items.findIndex(x=>normTxt(x)===n); if(i>=0) return i;
+  i=items.findIndex(x=>{ const m=normTxt(x); return m.includes(n) || n.includes(m); }); if(i>=0) return i;
+  const words=new Set(n.split(' ').filter(w=>w.length>2)); let best=-1, bestScore=.5;
+  items.forEach((x,k)=>{ const ws=normTxt(x).split(' ').filter(w=>w.length>2); if(!ws.length || !words.size) return;
+    const hit=ws.filter(w=>words.has(w)).length/Math.min(ws.length,words.size); if(hit>bestScore){ bestScore=hit; best=k; } });
+  return best;
+}
+const RING_ALIAS = {goal:'goals', goals:'goals', step:'steps', steps:'steps', feel:'feel', feeling:'feel', feelings:'feel', name:'name', area:'name'};
+function applyOps(res, explicit){
+  const ops=(Array.isArray(res.ops) ? res.ops : []).filter(o=>o && typeof o==='object');
+  for(const o of ops) if(String(o.op).toLowerCase()==='undo') talkUndo();
+  const snap=talkSnap(), feed=[], full=new Set(), notFound=[], touched=[]; let lastShow=null;
+  for(const o of ops){
+    const op=String(o.op||'').toLowerCase(); if(op==='undo') continue;
+    const ring=RING_ALIAS[String(o.ring||'goals').toLowerCase()]; if(!ring) continue;
+    const text=o.text==null ? '' : String(o.text);
+    let i=findArea(o.area||'');
+    if(i<0 && o.area==null && sel.area!==null) i=sel.area;
+    if(i<0){
+      if(op==='remove' || !String(o.area||'').trim()) continue;
+      i=addArea(o.area);
+      if(i<0){ full.add(cleanItem(o.area)); continue; }
+      feed.push({a:state.areas[i], verb:'talkAdded', what:t('talkNewSection'), text:state.areas[i].name});
+    }
+    const a=state.areas[i];
+    if(ring==='name'){
+      const nm=cleanItem(text).slice(0,40); if(!nm || nm===a.name) continue;
+      a.name=nm; feed.push({a, verb:'talkRenamed', text:nm}); lastShow={i, ring:'goals'}; talk.last={area:a.name, ring:'name', text:nm}; continue;
+    }
+    const items=splitItems(a[ring]);
+    if(op==='add'){
+      const lines=text.split('\n').map(cleanItem).filter(Boolean); let added=false;
+      for(const x of lines){ if(matchItem(items,x)>=0 && items.some(y=>normTxt(y)===normTxt(x))) continue; items.push(x); added=true; feed.push({a, ring, verb:'talkAdded', text:x}); talk.last={area:a.name, ring, text:x}; }
+      if(!added) continue;
+      a[ring]=items.join('\n');
+    } else if(op==='set'){
+      const val=text.split('\n').map(cleanItem).filter(Boolean).join('\n'); if(val===a[ring]) continue;
+      a[ring]=val; feed.push({a, ring, verb: val ? 'talkChanged' : 'talkDeleted', text: val || items.join(', ')}); talk.last={area:a.name, ring, text:val};
+    } else if(op==='remove'){
+      if(!text.trim()){ if(!items.length) continue; a[ring]=''; feed.push({a, ring, verb:'talkDeleted', text:items.join(', ')}); talk.last={area:a.name, ring, text:''}; }
+      else { const k=matchItem(items,text); if(k<0){ notFound.push(cleanItem(text)); continue; }
+        const [gone]=items.splice(k,1); a[ring]=items.join('\n'); feed.push({a, ring, verb:'talkDeleted', text:gone}); talk.last={area:a.name, ring, text:''}; }
+    } else continue;
+    touched.push([a, ring]); lastShow={i, ring};
+  }
+  const title=res.title ? cleanItem(res.title).slice(0,80) : '', name=res.name ? String(res.name).trim().slice(0,60) : '';
+  if(title && title!==state.title){ state.title=title; feed.push({verb:'talkChanged', what:t('popTitle'), text:title}); }
+  if(name && name!==state.name){ state.name=name; feed.push({verb:'talkChanged', what:t('popSigned'), text:name}); }
+  if(feed.length){
+    talk.undo.push(snap); if(talk.undo.length>30) talk.undo.shift();
+    $('#tkUndo').disabled=false; persist();
+    for(const f of feed.slice().reverse()){
+      const sw=f.a ? `<span class="sw" style="background:${PALETTE[f.a.c]}"></span>` : '<span class="sw"></span>';
+      const where=f.what || (f.a ? f.a.name+(f.ring ? ' · '+t(RING_TAB[f.ring]) : '') : '');
+      talkFeedAdd(`${sw}<span><b>${esc(t(f.verb))}</b> · ${esc(where)}: ${esc(f.text)}</span>`);
+    }
+    if(lastShow) talkShow(lastShow.i, lastShow.ring); else { syncRemoved(); relayout(); }
+  }
+  // tell the person about anything that did not fit
+  const notes=[];
+  if(full.size) notes.push(t('talkWheelFull',{n:MAX_AREAS, list:[...full].join(', ')}));
+  if(touched.length){
+    const W=state.preview==='phone' ? 1080 : 1920, H=state.preview==='phone' ? 2340 : 1080, c=document.createElement('canvas'); c.width=W; c.height=H;
+    const fits=drawLayout(c.getContext('2d'),W,H,state.preview,false).fits||{}, long=[];
+    for(const [a,ring] of touched){ const i=state.areas.indexOf(a), f=fits[i+':'+ring], label=a.name+' · '+t(RING_TAB[ring]); if(f && f.truncated && !long.includes(label)) long.push(label); }
+    if(long.length) notes.push(t('talkTooLong',{list:long.join(', ')}));
+  }
+  notFound.forEach(x=>notes.push(t('talkNotFound',{text:x})));
+  notes.forEach(n=>talkFeedAdd(`<span>⚠ ${esc(n)}</span>`,'warn'));
+  if(!feed.length && !notes.length && !ops.some(o=>String(o.op).toLowerCase()==='undo') && explicit) talkSay(t('talkNothing'),'warn');
+}
+// show the change: the close-up wheel turns to it on phones; on computers the cell is picked and briefly lit up
+let flashT=0;
+function talkShow(i, ring){
+  if(mqMobile.matches){ mSelect(i, ring, false); relayout(); return; }
+  select(i, ring, false); relayout();
+  hover={area:i, ring}; schedule(); clearTimeout(flashT); flashT=setTimeout(()=>{ hover=null; schedule(); },1400);
+}
+
+// ----- typing or pasting instead -----
+$('#tkFill').addEventListener('click',()=>{
+  const text=tkText.value.trim(); if(!text) { tkText.focus(); return; }
+  if(talk.on) talkStop();
+  tkText.value=''; talkSay(null); showHeard(''); 
+  enqueue(()=>interpretAndApply(text, true));
+});
+tkText.addEventListener('keydown',e=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); $('#tkFill').click(); } });
+
+// ----- uploading a voice note -----
+$('#tkUpload').addEventListener('click',()=>{ if(talk.on) talkStop(); $('#tkFile').click(); });
+$('#tkFile').addEventListener('change',async e=>{
+  const f=e.target.files && e.target.files[0]; e.target.value=''; if(!f) return;
+  talkSay(null);
+  const okType=/^(audio|video)\//.test(f.type) || /\.(m4a|mp3|wav|ogg|oga|opus|webm|aac|flac|amr|3gp|mp4)$/i.test(f.name);
+  if(!okType){ talkSay(t('talkFileBad'),'err'); return; }
+  if(f.size>TALK_MAX_MB*1024*1024){ talkSay(t('talkFileTooBig',{mb:TALK_MAX_MB}),'err'); return; }
+  const dur=await new Promise(res=>{ const au=new Audio(), u=URL.createObjectURL(f), done=v=>{ URL.revokeObjectURL(u); res(v); };
+    au.preload='metadata'; au.onloadedmetadata=()=>done(au.duration); au.onerror=()=>done(NaN); setTimeout(()=>done(NaN),4000); au.src=u; });
+  if(isFinite(dur) && dur>TALK_MAX_SEC+2){ talkSay(t('talkFileTooLong',{m:TALK_MAX_SEC/60}),'err'); return; }
+  $('#tkHeardText').textContent=''; showHeard('', '');
+  enqueue(()=>transcribeAndApply(f,false));
+});
+
+// ----- simple backup when the online helper is not available -----
+const TALK_SYN = [
+  ['spirit','faith','pray','meditat','church','god','espiritual','fe','oracion','medita','spirituel','foi','priere','eglise','oracao','igreja','πνευματ','πιστ','προσευχ','διαλογισ','εκκλησ'],
+  ['partner','wife','husband','girlfriend','boyfriend','love','romance','date night','pareja','amor','esposa','marido','novi','couple','amour','conjoint','femme','mari','casal','namorad','esposa','συντροφ','αγαπ','σχεσ','συζυγ'],
+  ['career','job','work','business','promotion','boss','carrera','trabajo','empleo','negocio','ascenso','carriere','travail','emploi','entreprise','carreira','trabalho','emprego','negocio','καριερ','δουλει','εργασ','επιχειρ'],
+  ['friend','family','mum','mom','dad','parents','kids','children','brother','sister','amig','familia','madre','padre','hij','ami','famille','parents','enfant','frere','soeur','mae','pai','filh','φιλ','οικογεν','γονει','παιδι','μητερα','πατερα'],
+  ['health','healthy','fit','run','running','gym','sleep','weight','diet','exercise','walk','salud','correr','dormir','ejercicio','gimnasio','peso','sante','courir','sport','sommeil','poids','saude','exercicio','ginasio','υγει','τρεξ','γυμναστ','υπνο','βαρος','διατροφ'],
+  ['money','save','saving','savings','debt','invest','budget','finance','salary','dinero','ahorr','deuda','invert','presupuesto','argent','epargn','dette','invest','budget','dinheiro','poup','divida','orcamento','χρημ','λεφτ','αποταμιευ','χρε','επενδ'],
+  ['hobby','hobbies','paint','guitar','piano','music','read','reading','travel','garden','cook','afici','pintar','guitarra','musica','leer','viaj','loisir','peindre','musique','lire','voyag','passatempo','tocar','ler','viaj','χομπ','μουσικ','ζωγραφ','διαβαζ','ταξιδ','κιθαρ'],
+];
+const TALK_STEPS = ['step','next two weeks','this week','start by','first i','paso','proximas dos semanas','esta semana','empezar','etape','deux prochaines semaines','cette semaine','commencer','passo','proximas duas semanas','comecar','βημα','επομενες δυο εβδομαδες','αυτη την εβδομαδα','θα ξεκινησω'];
+const TALK_FEEL = ['feel','feeling','i ll be','sentir','siento','sentire','sens','sentirai','sinto','sentirei','sentir me','νιωθ','νιωσ','αισθαν'];
+const TALK_UNDO = /^(undo|scratch that|forget that|deshaz|deshacer|olvida eso|annule|oublie ca|anula|anular|esquece isso|αναιρεσ|ξεχνα το)/;
+const TALK_LEAD = [/^(for|in|about|on) (my )?[^,]{2,40},\s*/i, /^(para|en|sobre) (la |el |los |las |mi |mis )?[^,]{2,40},\s*/i, /^(pour|dans|en|sur) (la |le |les |l'|ma |mon |mes )?[^,]{2,40},\s*/i, /^(na|no|nas|nos|para a|para o|em|sobre) [^,]{2,40},\s*/i, /^(στην|στον|στο|στη|για την|για τον|για το|για) [^,]{2,40},\s*/i,
+  /^(i would feel |i ll feel |i will feel |i feel |feeling |my (main |big )?(goal|dream|aim) (is|would be) (to )?|i (want|would like|d like|wanna|hope) to |i will |i ll |my (next |first )?(small )?step (is|would be) (to )?)/i,
+  /^(me sentire |me siento |sentirme |mi (meta|objetivo|sueno) es |quiero |me gustaria |voy a |mi (primer |siguiente )?paso es )/i,
+  /^(je me sentirai |je me sens |me sentir |mon (objectif|but|reve) (est|serait) (de |d')?|je veux |je voudrais |je vais |ma (premiere |prochaine )?etape (est|serait) (de |d')?)/i,
+  /^(vou sentir-me |sinto-me |sentir-me |vou me sentir |o meu (objetivo|sonho) e |quero |gostava de |vou |o (meu )?(primeiro |proximo )?passo e )/i,
+  /^(θα νιωσω |νιωθω |ο στοχος μου ειναι να |θελω να |το (πρωτο |επομενο )?βημα (μου )?ειναι να |θα )/i];
+function localInterpret(text){
+  const ops=[]; let area=talk.lastArea!=null && state.areas[talk.lastArea] ? state.areas[talk.lastArea].name : (sel.area!==null && state.areas[sel.area] ? state.areas[sel.area].name : state.areas[0].name);
+  const sentences=String(text).split(/(?<=[.!?;])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+  for(const raw of sentences){
+    const n=' '+normTxt(raw)+' ';
+    if(TALK_UNDO.test(n.trim())){ ops.push({op:'undo'}); continue; }
+    let found=state.areas.find(a=>normTxt(a.name).split(' ').filter(w=>w.length>3).some(w=>n.includes(' '+w)));
+    if(!found) found=state.areas.find(a=>a.c<TALK_SYN.length && TALK_SYN[a.c].some(w=>n.includes(' '+w+(w.length<=3 ? ' ' : ''))));
+    if(found) area=found.name;
+    const ring=TALK_FEEL.some(w=>n.includes(' '+w)) ? 'feel' : TALK_STEPS.some(w=>n.includes(' '+w)) ? 'steps' : 'goals';
+    let item=raw.replace(/[.!?;]+$/,'').trim();
+    for(let k=0;k<3;k++) for(const re of TALK_LEAD){ const plain=item.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/’/g,"'"), m=plain.match(re); if(m && m[0].length<plain.length) item=item.slice(m[0].length).trim(); }
+    if(item.length<3) continue;
+    ops.push({op:'add', area, ring, text:item});
+  }
+  talk.lastArea=Math.max(0,state.areas.findIndex(a=>a.name===area));
+  return {ops};
+}
+
 // ---------- example wheel ----------
 function exampleState(){
   const e=blankState();
@@ -2771,6 +3411,7 @@ function exampleState(){
 const SHARED=['theme','preview','cStyle','cTpl','cLabels','res','bg'];
 function setExample(on){
   if(on===exampleOn) return;
+  if(on && talkDlg.open) talkClose();
   closePop(); closeMenus(); if(!editor.hidden) select(null,null,false);
   if(on){
     ownState=state; const e=exampleState();
@@ -2817,14 +3458,14 @@ const ring = key => () => sectorShape(0, RINGS[key].r0, RINGS[key].r1);
 // Tour steps: where to point. The words come from t('mobileTour') / t('tour'), in the same order.
 const MOBILE_TOUR=[
   {t:null}, {t:()=>elShape('#focusCv')}, {t:()=>elShape('.mhead')}, {t:()=>elShape('.mtabs')}, {t:()=>elShape('#mText')},
-  {t:()=>elShape('.mnav')}, {t:()=>elShape('.mdet')}, {t:()=>elShape('#mView')}, {t:()=>elShape('#exBox')},
+  {t:()=>elShape('.mnav')}, {t:()=>elShape('.mdet')}, {t:()=>elShape('#mView')}, {t:()=>elShape('#exBox')}, {t:()=>elShape('#mTalkBtn')},
   {t:()=>elShape('#dlBtn')}, {t:()=>elShape('#moreBtn')}, {t:()=>elShape('#langBtn')}, {t:()=>elShape('#tourBtn')},
 ];
 const TOUR=[
   {t:null}, {t:ring('goals')}, {t:ring('steps')}, {t:ring('feel')}, {t:()=>sectorShape(0,1.0,1.17)}, {t:wheelShape},
   {t:()=>fieldShape('title')}, {t:()=>fieldShape('name')}, {t:()=>fieldShape('date')},
   {t:()=>elShape('#fmtSeg')}, {t:()=>elShape('#colSeg')}, {t:()=>elShape('#bgWheel'), onlyColour:true},
-  {t:()=>elShape('#exBox')}, {t:()=>elShape('#dlBtn')}, {t:()=>elShape('#moreBtn')}, {t:()=>elShape('#langBtn')}, {t:()=>elShape('#tourBtn')},
+  {t:()=>elShape('#exBox')}, {t:()=>elShape('#talkBtn')}, {t:()=>elShape('#dlBtn')}, {t:()=>elShape('#moreBtn')}, {t:()=>elShape('#langBtn')}, {t:()=>elShape('#tourBtn')},
 ];
 const withWords = (steps,key) => steps.map((st,i)=>Object.assign({}, st, {h:t(key)[i][0], p:t(key)[i][1]}));
 let tourIdx=0, activeTour=TOUR;
@@ -2851,7 +3492,7 @@ function placeTour(){
   bubble.style.left=Math.max(8,Math.min(vw-bw-8,bx))+'px'; bubble.style.top=Math.max(8,Math.min(vh-bh-8,by))+'px';
 }
 
-function startTour(){ closeMenus(); closePop(); if(dlg.open) dlg.close(); const mob=mqMobile.matches;
+function startTour(){ closeMenus(); closePop(); if(dlg.open) dlg.close(); if(talkDlg.open) talkClose(); const mob=mqMobile.matches;
   if(mob){ document.activeElement && document.activeElement.blur && document.activeElement.blur(); setMView('fill'); } else if(!editor.hidden) select(null,null,false);
   hover=null; render(); activeTour = mob ? withWords(MOBILE_TOUR,'mobileTour') : withWords(TOUR,'tour').filter(st=>!(st.onlyColour && state.theme!=='colour')); tourIdx=0; tourEl.hidden=false; placeTour(); setTimeout(placeTour,80); $("#tourNext").focus(); }
 function endTour(){ tourEl.hidden=true; $('#tourBtn').focus(); }
@@ -2893,7 +3534,7 @@ function setLang(code){
   closePop();
   if(exampleOn){ const e=exampleState(); SHARED.forEach(k=>e[k]=state[k]); state=e; resetRemovals(); localiseDefaults(ownState); }
   else { localiseDefaults(state, allAreas); persist(); }
-  applyStaticText(); syncRemoved(); syncResLabels(); if(dlg.open) collageTexts();
+  applyStaticText(); syncRemoved(); syncResLabels(); if(dlg.open) collageTexts(); talkTexts();
   select(sel.area, sel.ring, false); relayout();
   fontsReady().then(()=>{ widthCache.clear(); render(); });
   toast(t('toastLang',{name:LANGS.find(l=>l[0]===code)[1]}));
@@ -2912,7 +3553,7 @@ loadSig();
 buildBgSwatches(); applyStaticText(); syncRemoved(); syncToggles(); syncCollageUI(); syncResLabels(); if(mqMobile.matches){ sel={area:0,ring:'goals'}; if(firstVisit) state.preview='phone'; } syncToggles(); select(null,null,false); relayout();
 mqMobile.addEventListener('change',()=>{ select(sel.area, sel.ring||'goals', false); relayout(); });
 if(document.fonts){ document.fonts.ready.then(()=>{ widthCache.clear(); render(); }); fontsReady().then(()=>{ widthCache.clear(); render(); }); }
-window.__goalWheel={setLang, get lang(){return lang}, adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
+window.__goalWheel={talkApi:{applyOps, localInterpret, heard, openTalk, talkClose, get talk(){return talk}}, setLang, get lang(){return lang}, adaptColours, contrast, get state(){return state}, set(s){state=normalise(s); restoreDefaults(); resetRemovals(); loadSig(); syncToggles(); syncCollageUI(); relayout();}, renderOff, select, openPop, startTour, processSig};
 })();
 </script>
 </body>

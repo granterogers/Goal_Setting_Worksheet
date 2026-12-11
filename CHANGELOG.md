@@ -2,6 +2,18 @@
 
 The current version is shown in the bottom-right corner of the app.
 
+## v1.29
+- New "🎙 Talk to me" button (top bar on desktop; microphone at the top right on phones). Just talk about your goals and the wheel fills itself in as you speak
+- Live: each sentence goes on the wheel a moment after you say it. On a computer the panel sits beside the wheel and each change lights up; on a phone the close-up wheel turns to the part being filled in
+- Change things as you go, just by saying so: "change that to a 5k", "delete the one about jogging", "scratch that". There is also an Undo button, and a list of every change
+- Say it all in one go or bit by bit: record as many voice notes as you like. You can also upload a voice note, or type or paste text instead
+- New life areas are added when something doesn't fit the existing ones, up to 10
+- Limits are explained: up to 3 minutes per voice note (with a countdown for the last 15 seconds), voice note files up to 15 MB, a message when the wheel is full (10 sections), and a message when something is too long to fit in its ring
+- Works in all five languages, and the tour has a new step for it
+- Live speech-to-text uses the browser's own free speech recognition (Chrome, Edge, Safari). In other browsers, and for uploads, your voice is turned into text by the free Cloudflare helper (Whisper)
+- The free Cloudflare helper (Llama) works out what goes where. If it isn't available, a simple built-in reader fills in what it can and says so
+- cloudflare-worker.js: two new free routes, /transcribe and /interpret. Paste it into the Cloudflare dashboard to turn on the smart helper. Pictures work as before
+
 ## v1.28
 - AI collage can no longer fail with "The picture service didn't respond". Each picture now tries four free engines in turn, with no keys or sign-in:
   1. The Cloudflare picture service (best pictures)
